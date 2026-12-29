@@ -785,6 +785,62 @@
   }
   .btn-sm { padding: .35rem .75rem; font-size: 12px; }
 
+  /* ── MONTHLY CATALOGS ── */
+  .month-filter-bar {
+    display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+    margin-bottom: 1.75rem;
+  }
+  .month-pill {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .4rem .85rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: white;
+    font-family: var(--ff-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .month-pill:hover { border-color: var(--ink); color: var(--ink); }
+  .month-pill.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .month-pill-count {
+    font-family: var(--ff-mono);
+    font-size: 10.5px;
+    opacity: .75;
+  }
+  .month-group { margin-bottom: 2.25rem; }
+  .month-group:last-child { margin-bottom: 0; }
+  .month-group-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    padding-bottom: .55rem;
+    margin-bottom: 1rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .month-group-title {
+    font-family: var(--ff-head);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex; align-items: baseline; gap: .55rem;
+  }
+  .month-group-year {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: .08em;
+  }
+  .month-group-count {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
   @media (max-width: 560px) {
     .form-row { grid-template-columns: 1fr; }
     .sides-bar { grid-template-columns: 1fr; }
@@ -859,8 +915,8 @@
   <div class="page active" id="page-debates">
 
     <div id="debates-list-view">
-      <div class="section-label">Active Motions</div>
-      <div class="debates-grid" id="debates-grid">
+      <div class="month-filter-bar" id="month-filter-bar" style="display:none"></div>
+      <div id="debates-grid">
         <div class="loading">Loading debates…</div>
       </div>
     </div>
@@ -932,8 +988,37 @@
       <label for="admin-title">Motion title</label>
       <input type="text" id="admin-title" placeholder="e.g. Schools should ban smartphones during school hours">
 
-      <label for="admin-desc">Description / context</label>
+      <label for="admin-desc">Description / context (optional)</label>
       <textarea id="admin-desc" placeholder="Briefly explain both sides of the motion to help students get started…" style="min-height:90px"></textarea>
+
+      <div class="form-row" style="margin-top:.85rem;margin-bottom:0">
+        <div>
+          <label for="admin-month-select" style="margin-top:0">Catalog month</label>
+          <select id="admin-month-select">
+            <option value="01">January Motions</option>
+            <option value="02">February Motions</option>
+            <option value="03">March Motions</option>
+            <option value="04">April Motions</option>
+            <option value="05">May Motions</option>
+            <option value="06">June Motions</option>
+            <option value="07">July Motions</option>
+            <option value="08">August Motions</option>
+            <option value="09">September Motions</option>
+            <option value="10">October Motions</option>
+            <option value="11">November Motions</option>
+            <option value="12">December Motions</option>
+          </select>
+        </div>
+        <div>
+          <label for="admin-year-select" style="margin-top:0">Year</label>
+          <select id="admin-year-select">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+      </div>
 
       <label for="admin-status">Status</label>
       <select id="admin-status">
@@ -998,6 +1083,40 @@ const votesRef       = (did, argKey) => rtdb.ref('debates/' + did + '/arguments/
 const reflectionsRef = ()            => rtdb.ref('reflections');
 
 let DEBATES = [];
+let selectedMonthFilter = 'all';
+
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+function parseMonthKey(monthKey) {
+  const parts = String(monthKey || getCurrentMonthKey()).split('-');
+  const year = parts[0] || String(new Date().getFullYear());
+  const mIdx = Math.max(0, Math.min(11, (parseInt(parts[1], 10) || 1) - 1));
+  const monthName = MONTH_NAMES[mIdx];
+  return { key: `${year}-${String(mIdx + 1).padStart(2, '0')}`, year, monthNum: String(mIdx + 1).padStart(2, '0'), monthName, title: `${monthName} Motions`, short: `${monthName} ${year}` };
+}
+function getMonthlyGroups(list) {
+  const map = {};
+  list.forEach(d => {
+    const info = parseMonthKey(d.month);
+    if (!map[info.key]) map[info.key] = { ...info, motions: [] };
+    map[info.key].motions.push(d);
+  });
+  return Object.values(map).sort((a, b) => b.key.localeCompare(a.key));
+}
+function setMonthFilter(key) {
+  selectedMonthFilter = key;
+  renderDebates();
+}
+function resetAdminMonthToCurrent() {
+  const cur = parseMonthKey(getCurrentMonthKey());
+  const mSel = document.getElementById('admin-month-select');
+  const ySel = document.getElementById('admin-year-select');
+  if (mSel) mSel.value = cur.monthNum;
+  if (ySel) ySel.value = cur.year;
+}
 
 let user        = JSON.parse(localStorage.getItem('dwe_user') || 'null');
 let debateSides = JSON.parse(localStorage.getItem('dwe_sides') || '{}');
@@ -1081,6 +1200,7 @@ function startListeners() {
         title: m.title || '',
         description: m.description || '',
         status: m.status || 'open',
+        month: m.month || (m.createdAt ? m.createdAt.slice(0, 7) : getCurrentMonthKey()),
         createdAt: m.createdAt || ''
       }))
       .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''))
@@ -1140,23 +1260,49 @@ function showRegister() {
 
 function renderDebates() {
   const grid = document.getElementById('debates-grid');
+  const filterBar = document.getElementById('month-filter-bar');
   if (!grid) return;
-  if (!motionsLoaded) { grid.innerHTML = `<div class="loading">Loading debates…</div>`; return; }
+  if (!motionsLoaded) {
+    if (filterBar) filterBar.style.display = 'none';
+    grid.innerHTML = `<div class="loading">Loading debates…</div>`;
+    return;
+  }
   if (!DEBATES.length) {
+    if (filterBar) filterBar.style.display = 'none';
     grid.innerHTML = `<div class="empty"><strong>No debate motions yet</strong>Your teachers will add the first motions soon.</div>`;
     return;
   }
-  grid.innerHTML = DEBATES.map(d => {
-    const args = Object.values(argsCache[d.id] || {});
-    const forCount = args.filter(a=>a.side==='for').length;
-    const againstCount = args.filter(a=>a.side==='against').length;
-    const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
-    const isNew = newDebates.has(d.id);
-    return `<div class="debate-card${isNew?' has-new':''}">
-      <div class="debate-card-header"><div><div class="debate-num">Motion #${d.num}</div><div class="debate-title">${escHtml(d.title)}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div></div><div class="debate-status ${d.status}">${statusLabel}</div></div>
-      <div class="debate-body"><div class="debate-desc">${escHtml(d.description)}</div>
-      <div class="debate-meta"><span>🟢 ${forCount} for</span><span>🔴 ${againstCount} against</span><span>💬 ${args.length} arguments</span></div>
-      <div class="debate-actions"><button class="btn" onclick="openDebate('${d.id}')">Read arguments →</button>${user && d.status==='open' ? `<button class="btn btn-solid" onclick="openDebate('${d.id}', true)">Post argument</button>` : ''}</div></div></div>`;
+  const groups = getMonthlyGroups(DEBATES);
+  if (selectedMonthFilter !== 'all' && !groups.some(g => g.key === selectedMonthFilter)) {
+    selectedMonthFilter = 'all';
+  }
+  if (filterBar) {
+    filterBar.style.display = 'flex';
+    filterBar.innerHTML =
+      `<button class="month-pill ${selectedMonthFilter==='all'?'active':''}" onclick="setMonthFilter('all')">All Catalogs <span class="month-pill-count">${DEBATES.length}</span></button>` +
+      groups.map(g => `<button class="month-pill ${selectedMonthFilter===g.key?'active':''}" onclick="setMonthFilter('${g.key}')">${g.title} <span class="month-pill-count">${g.motions.length}</span></button>`).join('');
+  }
+  const visibleGroups = selectedMonthFilter === 'all' ? groups : groups.filter(g => g.key === selectedMonthFilter);
+  grid.innerHTML = visibleGroups.map(g => {
+    const cardsHtml = g.motions.map(d => {
+      const args = Object.values(argsCache[d.id] || {});
+      const forCount = args.filter(a=>a.side==='for').length;
+      const againstCount = args.filter(a=>a.side==='against').length;
+      const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
+      const isNew = newDebates.has(d.id);
+      return `<div class="debate-card${isNew?' has-new':''}">
+        <div class="debate-card-header"><div><div class="debate-num">Motion #${d.num}</div><div class="debate-title">${escHtml(d.title)}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div></div><div class="debate-status ${d.status}">${statusLabel}</div></div>
+        <div class="debate-body">${d.description ? `<div class="debate-desc">${escHtml(d.description)}</div>` : ''}
+        <div class="debate-meta"><span>🟢 ${forCount} for</span><span>🔴 ${againstCount} against</span><span>💬 ${args.length} arguments</span></div>
+        <div class="debate-actions"><button class="btn" onclick="openDebate('${d.id}')">Read arguments →</button>${user && d.status==='open' ? `<button class="btn btn-solid" onclick="openDebate('${d.id}', true)">Post argument</button>` : ''}</div></div></div>`;
+    }).join('');
+    return `<section class="month-group">
+      <div class="month-group-header">
+        <div class="month-group-title">${g.title} <span class="month-group-year">${g.year}</span></div>
+        <div class="month-group-count">${g.motions.length} motion${g.motions.length===1?'':'s'}</div>
+      </div>
+      <div class="debates-grid">${cardsHtml}</div>
+    </section>`;
   }).join('');
 }
 
@@ -1210,8 +1356,8 @@ function renderDebateDetail(id) {
 
   document.getElementById('debate-detail-content').innerHTML = `
     <div class="debate-detail-header">
-      <div class="debate-num">Motion #${d.num}</div><div class="detail-motion">${escHtml(d.title)}</div>
-      <div style="font-size:13.5px;color:var(--muted);margin-top:.4rem">${escHtml(d.description)}</div>
+      <div class="debate-num">Motion #${d.num} · ${parseMonthKey(d.month).title} (${parseMonthKey(d.month).year})</div><div class="detail-motion">${escHtml(d.title)}</div>
+      ${d.description ? `<div style="font-size:13.5px;color:var(--muted);margin-top:.4rem">${escHtml(d.description)}</div>` : ''}
       <div class="sides-bar">
         <div class="side-col for-col"><div class="side-col-label">For the motion</div><div class="side-col-count">${forArgs.length}</div><div class="side-col-names">${forNames}</div></div>
         <div class="side-col against-col"><div class="side-col-label">Against the motion</div><div class="side-col-count">${againstArgs.length}</div><div class="side-col-names">${againstNames}</div></div>
@@ -1270,9 +1416,16 @@ async function vote(debateId, argKey) {
 function renderBlog() {
   const sel = document.getElementById('blog-debate-select');
   if (sel) {
-    sel.innerHTML = DEBATES.length
-      ? DEBATES.map(d=>`<option value="${d.id}">Motion #${d.num}: ${escHtml(d.title.slice(0,50))}${d.title.length>50?'…':''}</option>`).join('')
-      : `<option value="">— no motions yet —</option>`;
+    if (!DEBATES.length) {
+      sel.innerHTML = `<option value="">— no motions yet —</option>`;
+    } else {
+      const groups = getMonthlyGroups(DEBATES);
+      sel.innerHTML = groups.map(g =>
+        `<optgroup label="${g.title} (${g.year})">` +
+        g.motions.map(d=>`<option value="${d.id}">Motion #${d.num}: ${escHtml(d.title.slice(0,50))}${d.title.length>50?'…':''}</option>`).join('') +
+        `</optgroup>`
+      ).join('');
+    }
   }
   const list = document.getElementById('blog-posts-list');
   const posts = Object.values(reflectionsCache).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
@@ -1477,27 +1630,37 @@ function renderAdminMotions() {
     list.innerHTML = `<div class="empty"><strong>No motions yet</strong>Use the form above to add your first motion from Padlet.</div>`;
     return;
   }
-  list.innerHTML = DEBATES.map(d => {
-    const argCount = Object.keys(argsCache[d.id] || {}).length;
-    const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
-    return `<div class="admin-motion-card">
-      <div class="admin-motion-top">
-        <div>
-          <div class="debate-num">Motion #${d.num} · ${argCount} argument${argCount===1?'':'s'}</div>
-          <div class="debate-title">${escHtml(d.title)}</div>
-          <div class="debate-desc" style="margin:.35rem 0 0">${escHtml(d.description)}</div>
+  const groups = getMonthlyGroups(DEBATES);
+  list.innerHTML = groups.map(g => {
+    const cards = g.motions.map(d => {
+      const argCount = Object.keys(argsCache[d.id] || {}).length;
+      const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
+      return `<div class="admin-motion-card">
+        <div class="admin-motion-top">
+          <div>
+            <div class="debate-num">Motion #${d.num} · ${argCount} argument${argCount===1?'':'s'}</div>
+            <div class="debate-title">${escHtml(d.title)}</div>
+            ${d.description ? `<div class="debate-desc" style="margin:.35rem 0 0">${escHtml(d.description)}</div>` : ''}
+          </div>
+          <div class="debate-status ${d.status}">${statusLabel}</div>
         </div>
-        <div class="debate-status ${d.status}">${statusLabel}</div>
+        <div class="admin-motion-actions">
+          <select class="admin-status-select" onchange="updateMotionStatus('${d.id}', this.value)" title="Change status">
+            <option value="open" ${d.status==='open'?'selected':''}>Open</option>
+            <option value="reflection" ${d.status==='reflection'?'selected':''}>Reflection</option>
+            <option value="closed" ${d.status==='closed'?'selected':''}>Closed</option>
+          </select>
+          <button class="btn btn-sm" onclick="editMotion('${d.id}')">✏️ Edit</button>
+          <button class="btn btn-sm btn-against" onclick="deleteMotion('${d.id}')">🗑️ Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:1.25rem">
+      <div class="month-group-header" style="margin-bottom:.75rem;padding-bottom:.35rem">
+        <div class="month-group-title" style="font-size:1.05rem">${g.title} <span class="month-group-year">${g.year}</span></div>
+        <div class="month-group-count">${g.motions.length} motion${g.motions.length===1?'':'s'}</div>
       </div>
-      <div class="admin-motion-actions">
-        <select class="admin-status-select" onchange="updateMotionStatus('${d.id}', this.value)" title="Change status">
-          <option value="open" ${d.status==='open'?'selected':''}>Open</option>
-          <option value="reflection" ${d.status==='reflection'?'selected':''}>Reflection</option>
-          <option value="closed" ${d.status==='closed'?'selected':''}>Closed</option>
-        </select>
-        <button class="btn btn-sm" onclick="editMotion('${d.id}')">✏️ Edit</button>
-        <button class="btn btn-sm btn-against" onclick="deleteMotion('${d.id}')">🗑️ Delete</button>
-      </div>
+      <div class="admin-motion-list">${cards}</div>
     </div>`;
   }).join('');
 }
@@ -1507,16 +1670,19 @@ async function saveMotion() {
   const title  = document.getElementById('admin-title').value.trim();
   const desc   = document.getElementById('admin-desc').value.trim();
   const status = document.getElementById('admin-status').value;
+  const mNum   = document.getElementById('admin-month-select').value;
+  const year   = document.getElementById('admin-year-select').value;
+  const month  = `${year}-${mNum}`;
   if (!title) { showToast('Please enter a motion title.'); return; }
   const btn = document.getElementById('admin-save-btn');
   btn.disabled = true;
   try {
     if (editId) {
-      await motionsRef().child(editId).update({ title, description: desc, status });
+      await motionsRef().child(editId).update({ title, description: desc, status, month });
       showToast('Motion updated ✓');
       cancelEditMotion();
     } else {
-      await motionsRef().push({ title, description: desc, status, createdAt: new Date().toISOString() });
+      await motionsRef().push({ title, description: desc, status, month, createdAt: new Date().toISOString() });
       document.getElementById('admin-title').value = '';
       document.getElementById('admin-desc').value  = '';
       document.getElementById('admin-status').value = 'open';
@@ -1532,10 +1698,13 @@ async function saveMotion() {
 function editMotion(id) {
   const d = DEBATES.find(x => x.id === id);
   if (!d) return;
+  const mInfo = parseMonthKey(d.month);
   document.getElementById('admin-edit-id').value = d.id;
   document.getElementById('admin-title').value   = d.title;
   document.getElementById('admin-desc').value    = d.description;
   document.getElementById('admin-status').value  = d.status;
+  document.getElementById('admin-month-select').value = mInfo.monthNum;
+  document.getElementById('admin-year-select').value  = mInfo.year;
   document.getElementById('admin-form-heading').textContent = 'Edit Motion #' + d.num;
   document.getElementById('admin-save-btn').textContent     = 'Save changes ✓';
   document.getElementById('admin-cancel-btn').style.display = '';
@@ -1546,6 +1715,7 @@ function cancelEditMotion() {
   document.getElementById('admin-title').value   = '';
   document.getElementById('admin-desc').value    = '';
   document.getElementById('admin-status').value  = 'open';
+  resetAdminMonthToCurrent();
   document.getElementById('admin-form-heading').textContent = 'Add a new debate motion';
   document.getElementById('admin-save-btn').textContent     = 'Add motion →';
   document.getElementById('admin-cancel-btn').style.display = 'none';
@@ -1605,6 +1775,7 @@ document.addEventListener('DOMContentLoaded', function() {
       showRegister(); document.getElementById('main-tabs').style.display='none'; document.getElementById('masthead-user').style.display='none';
     }
   });
+  resetAdminMonthToCurrent();
   init();
 });
 </script>
