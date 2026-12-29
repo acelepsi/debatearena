@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Arena — E-Twinning Debate Platform</title>
+<title>The Arena — Debating With eTwinning</title>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -686,6 +687,104 @@
   .heat-badge.for-wins { background: var(--for-lt); color: var(--for); }
   .heat-badge.against-wins { background: var(--against-lt); color: var(--against); }
 
+  /* ── ADMIN PANEL & MODAL ── */
+  .teacher-link {
+    display: inline-block;
+    margin-top: .75rem;
+    font-size: 11px;
+    font-family: var(--ff-mono);
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    letter-spacing: .04em;
+  }
+  .teacher-link:hover { color: var(--ink); }
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(26,24,20,0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 1.5rem; z-index: 300;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: white;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    width: 100%; max-width: 400px;
+  }
+  .modal-box h3 {
+    font-family: var(--ff-head);
+    font-size: 1.3rem; font-weight: 700;
+    margin-bottom: .25rem;
+  }
+  .modal-box p { font-size: 12.5px; color: var(--muted); margin-bottom: 1.1rem; }
+  .modal-box label {
+    display: block; font-size: 11px; font-weight: 500;
+    margin-top: .85rem; margin-bottom: .3rem;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  input[type=email], input[type=password] {
+    width: 100%;
+    padding: .55rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--ff-body);
+    font-size: 13.5px;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color .15s;
+  }
+  input[type=email]:focus, input[type=password]:focus { outline: none; border-color: var(--ink); }
+  .admin-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .75rem 1.1rem;
+    margin-bottom: 1.5rem;
+    font-size: 12.5px;
+  }
+  .admin-bar-email { font-family: var(--ff-mono); font-size: 12px; color: var(--ink); }
+  .admin-form {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .admin-form h3 { font-family: var(--ff-head); font-size: 1.15rem; margin-bottom: .3rem; }
+  .admin-form p { font-size: 12.5px; color: var(--muted); margin-bottom: 1rem; }
+  .admin-form label {
+    display: block; font-size: 11.5px; font-weight: 500;
+    margin-top: .85rem; margin-bottom: .3rem;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .admin-motion-list { display: flex; flex-direction: column; gap: .75rem; }
+  .admin-motion-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex; flex-direction: column; gap: .6rem;
+  }
+  .admin-motion-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  }
+  .admin-motion-actions {
+    display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+    padding-top: .5rem; border-top: 1px solid var(--border);
+  }
+  .admin-status-select {
+    width: auto !important;
+    padding: .3rem .65rem !important;
+    font-size: 12px !important;
+  }
+  .btn-sm { padding: .35rem .75rem; font-size: 12px; }
+
   @media (max-width: 560px) {
     .form-row { grid-template-columns: 1fr; }
     .sides-bar { grid-template-columns: 1fr; }
@@ -697,7 +796,7 @@
 <div id="registerPage" class="register-page">
   <div class="register-card">
     <div class="modal-logo">The <em>Arena</em></div>
-    <div class="modal-sub">E-Twinning International Debate Platform<br>Fill in your details to join and start debating.</div>
+    <div class="modal-sub">An asynchronous debate platform dedicated to an eTwinning project: Debating With eTwinning.<br>Fill in your details to join and start debating.</div>
 
     <label>Your full name</label>
     <input type="text" id="reg-name" placeholder="e.g. Harry Potter" autocomplete="off">
@@ -706,13 +805,7 @@
     <select id="reg-country">
       <option value="">— select your school —</option>
       <option value="Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷">Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷</option>
-      <option value="Arsuz Ayla Naci Uyar Anadolu Lisesi 🇹🇷">Arsuz Ayla Naci Uyar Anadolu Lisesi 🇹🇷</option>
-      <option value="Denizli Aydem Fen Lisesi 🇹🇷">Denizli Aydem Fen Lisesi 🇹🇷</option>
-      <option value="ΓΕ.Λ. ΑΡΚΑΛΟΧΩΡΙΟΥ 🇬🇷">ΓΕ.Λ. ΑΡΚΑΛΟΧΩΡΙΟΥ 🇬🇷</option>
-      <option value="11ο ΗΜΕΡΗΣΙΟ ΓΥΜΝΑΣΙΟ ΑΧΑΡΝΩΝ 🇬🇷">11ο ΗΜΕΡΗΣΙΟ ΓΥΜΝΑΣΙΟ ΑΧΑΡΝΩΝ 🇬🇷</option>
-      <option value="7ο ΓΕΛ ΚΑΛΑΜΑΡΙΑΣ 🇬🇷">7ο ΓΕΛ ΚΑΛΑΜΑΡΙΑΣ 🇬🇷</option>
-      <option value="IES Rafelbunyol 🇪🇸">IES Rafelbunyol 🇪🇸</option>
-      <option value="Zemgales vidusskola 🇱🇻">Zemgales vidusskola 🇱🇻</option>
+      <option value="ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹">ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹</option>
     </select>
 
     <div class="error-msg" id="reg-error" style="font-size:12px;color:var(--against);margin-top:.6rem;min-height:1.2em"></div>
@@ -722,20 +815,14 @@
 
     <div class="landing-footer">
       <div class="footer-logos">
-        <a href="https://school-education.ec.europa.eu/en/etwinning/projects/global-citizens-tomorrow/twinspace" target="_blank" title="eTwinning">
-          <img src="https://orduataturkanadolulisesi.meb.k12.tr/meb_iys_dosyalar/52/01/967554/resimler/2025_01/22233606_1logo.jpg" alt="eTwinning">
-        </a>
-        <a href="https://school-education.ec.europa.eu/en/etwinning/projects/global-citizens-tomorrow/twinspace" target="_blank" title="European Union">
-          <img class="eu-flag" src="https://cdn.britannica.com/66/96866-050-BBAE91CE/Flag-European-Union.jpg" alt="EU Flag">
-        </a>
-        <a href="https://school-education.ec.europa.eu/en/etwinning/projects/global-citizens-tomorrow/twinspace" target="_blank" title="Global Citizens of Tomorrow">
-          <img src="https://school-education.ec.europa.eu/sites/default/files/styles/esep_group_page_media/public/2025-11/whatsapp_image_2025-10-17_at_21.43.50_1_0.jpeg?itok=DqJ-objw" alt="Project Logo">
-        </a>
+        <img src="https://orduataturkanadolulisesi.meb.k12.tr/meb_iys_dosyalar/52/01/967554/resimler/2025_01/22233606_1logo.jpg" alt="eTwinning" title="eTwinning">
+        <img class="eu-flag" src="https://cdn.britannica.com/66/96866-050-BBAE91CE/Flag-European-Union.jpg" alt="EU Flag" title="European Union">
       </div>
-      <div class="footer-project-name"><em>Global Citizens of Tomorrow</em></div>
+      <div class="footer-project-name"><em>Debating With eTwinning</em></div>
       <div class="footer-twinspace">
-        An eTwinning project · <a href="https://school-education.ec.europa.eu/en/etwinning/projects/global-citizens-tomorrow/twinspace" target="_blank">Visit the TwinSpace →</a>
+        An asynchronous debate platform dedicated to an eTwinning project
       </div>
+      <button type="button" class="teacher-link" onclick="openAdminModal()">🔐 Teacher / Admin Login</button>
     </div>
   </div>
 </div>
@@ -745,11 +832,12 @@
 
   <header class="masthead">
     <div class="masthead-left">
-      <div class="masthead-eyebrow">E-Twinning · International Debate Platform</div>
+      <div class="masthead-eyebrow">eTwinning · Debating With eTwinning</div>
       <h1>The <em>Arena</em></h1>
       <div class="masthead-tagline" id="masthead-tagline">Loading debates…</div>
     </div>
     <div class="masthead-user" id="masthead-user" style="display:none">
+      <button class="home-btn" id="admin-login-nav-btn" onclick="openAdminModal()" title="Teacher / Admin Login">🔐 Teacher</button>
       <button class="home-btn" id="home-btn" title="Go back to landing page">⌂ Home</button>
       <div class="avatar" id="user-avatar">?</div>
       <div class="avatar-info">
@@ -765,6 +853,7 @@
     <button class="tab" onclick="showTab('blog', this)">Reflections</button>
     <button class="tab" onclick="showTab('leaderboard', this)">🏆 Top Debaters</button>
     <button class="tab" onclick="showTab('stats', this)">🌡️ Debate Stats</button>
+    <button class="tab" id="admin-tab" style="display:none" onclick="showTab('admin', this)">⚙️ Manage Motions</button>
   </nav>
 
   <div class="page active" id="page-debates">
@@ -828,55 +917,110 @@
     <div id="stats-settled"><div class="loading">Loading…</div></div>
   </div>
 
-</div></div><div class="toast" id="toast"></div>
+  <!-- ADMIN PAGE -->
+  <div class="page" id="page-admin">
+    <div class="admin-bar">
+      <div>Signed in as teacher: <span class="admin-bar-email" id="admin-email-display">—</span></div>
+      <button class="btn btn-sm" onclick="adminLogout()">Sign out</button>
+    </div>
+
+    <div class="admin-form" id="admin-motion-form">
+      <h3 id="admin-form-heading">Add a new debate motion</h3>
+      <p>Transfer student ideas from Padlet directly into the platform. Changes appear live for all participants.</p>
+      <input type="hidden" id="admin-edit-id" value="">
+
+      <label for="admin-title">Motion title</label>
+      <input type="text" id="admin-title" placeholder="e.g. Schools should ban smartphones during school hours">
+
+      <label for="admin-desc">Description / context</label>
+      <textarea id="admin-desc" placeholder="Briefly explain both sides of the motion to help students get started…" style="min-height:90px"></textarea>
+
+      <label for="admin-status">Status</label>
+      <select id="admin-status">
+        <option value="open">Open — students can post arguments &amp; replies</option>
+        <option value="reflection">Reflection — arguments closed, ready for reflections</option>
+        <option value="closed">Closed — archived</option>
+      </select>
+
+      <div class="flex-gap mt1">
+        <button class="btn btn-solid" id="admin-save-btn" onclick="saveMotion()">Add motion →</button>
+        <button class="btn" id="admin-cancel-btn" style="display:none" onclick="cancelEditMotion()">Cancel edit</button>
+      </div>
+    </div>
+
+    <div class="section-label">Existing Motions (<span id="admin-motion-count">0</span>)</div>
+    <div class="admin-motion-list" id="admin-motion-list">
+      <div class="loading">Loading motions…</div>
+    </div>
+  </div>
+
+</div></div>
+
+<!-- TEACHER LOGIN MODAL -->
+<div class="modal-backdrop" id="adminModal" onclick="if(event.target===this) closeAdminModal()">
+  <div class="modal-box">
+    <h3>Teacher / Admin Login</h3>
+    <p>Sign in with your authorised teacher account to add, edit, or close debate motions.</p>
+    <label for="admin-email">Email</label>
+    <input type="email" id="admin-email" placeholder="teacher@school.edu" autocomplete="email">
+    <label for="admin-password">Password</label>
+    <input type="password" id="admin-password" placeholder="••••••••" autocomplete="current-password">
+    <div class="error-msg" id="admin-login-error"></div>
+    <div class="flex-gap mt1">
+      <button class="btn btn-solid" id="admin-login-submit" onclick="adminLogin()">Sign in →</button>
+      <button class="btn" onclick="closeAdminModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 // ══════════════════════════════════════════════
 //  ⚙️  FIREBASE CONFIGURATION
 // ══════════════════════════════════════════════
 const firebaseConfig = {
-  apiKey:            "AIzaSyBWlEXXYEfXCwiC4mkZBHtLfMjFOCMj8rs",
-  authDomain:        "arenadebate-6ee0f.firebaseapp.com",
-  databaseURL:       "https://arenadebate-6ee0f-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId:         "arenadebate-6ee0f",
-  storageBucket:     "arenadebate-6ee0f.firebasestorage.app",
-  messagingSenderId: "813851214585",
-  appId:             "1:813851214585:web:0e35d6057dbda4c1801828"
+  apiKey:            "AIzaSyBKoRiqU0hGjKnqMR7-d0slDttsANit5IY",
+  authDomain:        "debatingwithetwinning.firebaseapp.com",
+  databaseURL:       "https://debatingwithetwinning-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "debatingwithetwinning",
+  storageBucket:     "debatingwithetwinning.firebasestorage.app",
+  messagingSenderId: "437599556416",
+  appId:             "1:437599556416:web:2522045d1219277887e0a5"
 };
 firebase.initializeApp(firebaseConfig);
 const rtdb = firebase.database();
+const auth = firebase.auth();
+const motionsRef     = ()            => rtdb.ref('motions');
 const argsRef        = (did)         => rtdb.ref('debates/' + did + '/arguments');
 const repliesRef     = (did, argKey) => rtdb.ref('debates/' + did + '/arguments/' + argKey + '/replies');
 const votesRef       = (did, argKey) => rtdb.ref('debates/' + did + '/arguments/' + argKey + '/votes');
 const reflectionsRef = ()            => rtdb.ref('reflections');
 
-const DEBATES = [
-  { id:1,  title:"Freedom of speech should have no limits online", description:"Social media platforms are the modern public square. Should they be free of all content restrictions, or do some limits protect democratic society?", status:"open" },
-  { id:2,  title:"Wealthier countries bear a greater responsibility to act on climate change", description:"Industrialised nations have contributed most to global emissions. Should sustainability targets be applied equally, or weighted by historical impact?", status:"open" },
-  { id:3,  title:"Young people should have the right to vote at 16", description:"Across Europe, the voting age debate is gaining momentum. Are 16-year-olds politically mature enough to shape the future they will inherit?", status:"open" },
-  { id:4,  title:"Digital privacy is more important than national security", description:"Governments argue that surveillance keeps us safe. But at what cost to civil liberties, personal freedom, and the right to a private life?", status:"open" },
-  { id:5,  title:"Artificial intelligence will do more harm than good in education", description:"AI tools can personalise learning and reduce teacher workload — but they may also deepen inequality, enable academic dishonesty, and replace human connection in the classroom.", status:"open" },
-  { id:6,  title:"Schools should ban smartphones during school hours", description:"Some countries have already introduced bans. Do phones distract and harm students, or do they provide access to information and support digital literacy?", status:"open" },
-  { id:7,  title:"Online anonymity should be abolished", description:"Anonymity enables harassment, misinformation, and radicalism online. But it also protects whistleblowers, dissidents, and vulnerable people. Where should the line be?", status:"open" },
-  { id:8,  title:"Influencers should be held to the same standards as traditional journalists", description:"Millions follow social media creators for news and opinion. Should influencers face the same fact-checking, editorial, and legal obligations as professional journalists?", status:"open" },
-  { id:9,  title:"Schools should prioritise life skills over academic knowledge", description:"Finance, mental health, cooking, and critical thinking rarely appear on the curriculum. Should schools fundamentally shift what they teach to prepare students for real life?", status:"open" },
-  { id:10, title:"Cancel culture is a necessary tool for social justice", description:"Public shaming and boycotts have ended harmful careers and sparked important conversations. But critics argue cancel culture suppresses free speech and denies redemption.", status:"open" },
-  { id:11, title:"Freedom of speech should include the right to offend", description:"True free expression must protect views we find offensive — otherwise it protects only comfortable speech. But when does offence become harm?", status:"open" },
-  { id:12, title:"Public figures should have less privacy than ordinary citizens", description:"Politicians, celebrities, and executives wield public influence. Does accepting that power mean accepting greater scrutiny of your personal life?", status:"open" },
-  { id:13, title:"Rehabilitation should be prioritised over punishment in criminal justice", description:"Evidence suggests rehabilitation reduces reoffending more than harsh sentences. But does prioritising rehabilitation fail victims and undermine deterrence?", status:"open" },
-  { id:14, title:"Success is determined more by luck than hard work", description:"Where you are born, to whom, and when, shapes your opportunities enormously. Does acknowledging the role of luck undermine personal responsibility, or reflect reality?", status:"open" },
-  { id:15, title:"University education is no longer worth the cost", description:"With rising tuition fees and graduate debt, many question the return on investment. Is a degree still the best path to a successful career and fulfilled life?", status:"open" },
-  { id:16, title:"Celebrities are poor role models for young people", description:"Young people follow celebrities more closely than ever. Do influencers and stars set harmful standards around appearance, wealth, and behaviour — or can they inspire positively?", status:"open" },
-  { id:17, title:"Sports stars are overpaid", description:"Top athletes earn hundreds of millions while teachers, nurses, and scientists earn a fraction. Does the market justify these salaries, or do they reflect misplaced social values?", status:"open" },
-];
+let DEBATES = [];
 
-let user        = JSON.parse(localStorage.getItem('arena_user') || 'null');
-let debateSides = JSON.parse(localStorage.getItem('arena_sides') || '{}');
+let user        = JSON.parse(localStorage.getItem('dwe_user') || 'null');
+let debateSides = JSON.parse(localStorage.getItem('dwe_sides') || '{}');
+let adminUser   = null;
 let currentDebateId = null;
 let argsCache = {}, repliesCache = {}, votesCache = {}, reflectionsCache = {};
+const activeArgListeners = {};
+let motionsLoaded = false;
 
 function init() {
   startListeners();
+  auth.onAuthStateChanged(u => {
+    const wasLoggedOut = !adminUser;
+    adminUser = u;
+    updateAdminUI();
+    if (u && !user) {
+      showApp(true);
+    } else if (u && wasLoggedOut && document.getElementById('mainApp').style.display === 'block') {
+      // keep current view unless triggered by login modal
+    } else if (!u && !user) {
+      showRegister();
+    }
+  });
   if (user) showApp(); else showRegister();
 }
 
@@ -884,9 +1028,24 @@ const prevArgCounts = {};
 const newDebates    = new Set();
 let   listenersReady = false;
 
-function startListeners() {
+function syncArgListeners() {
+  const validIds = new Set(DEBATES.map(d => d.id));
+  // Detach removed motions
+  Object.keys(activeArgListeners).forEach(id => {
+    if (!validIds.has(id)) {
+      argsRef(id).off('value', activeArgListeners[id]);
+      delete activeArgListeners[id];
+      delete argsCache[id];
+      delete repliesCache[id];
+      delete votesCache[id];
+      delete prevArgCounts[id];
+      newDebates.delete(id);
+    }
+  });
+  // Attach new motions
   DEBATES.forEach(d => {
-    argsRef(d.id).on('value', snap => {
+    if (activeArgListeners[d.id]) return;
+    const handler = snap => {
       const raw = snap.val() || {};
       argsCache[d.id] = {}; repliesCache[d.id] = {}; votesCache[d.id] = {};
       Object.entries(raw).forEach(([k, v]) => {
@@ -901,28 +1060,78 @@ function startListeners() {
       prevArgCounts[d.id] = newCount;
       renderDebates();
       if (currentDebateId === d.id) renderDebateDetail(d.id);
-      // refresh stats + leaderboard if those tabs are open
       const activePage = document.querySelector('.page.active');
       if (activePage) {
         if (activePage.id === 'page-stats')       renderStats();
         if (activePage.id === 'page-leaderboard') renderLeaderboard();
+        if (activePage.id === 'page-admin')       renderAdminMotions();
       }
-    });
+    };
+    activeArgListeners[d.id] = handler;
+    argsRef(d.id).on('value', handler);
+  });
+}
+
+function startListeners() {
+  motionsRef().on('value', snap => {
+    const raw = snap.val() || {};
+    DEBATES = Object.entries(raw)
+      .map(([id, m]) => ({
+        id,
+        title: m.title || '',
+        description: m.description || '',
+        status: m.status || 'open',
+        createdAt: m.createdAt || ''
+      }))
+      .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''))
+      .map((m, idx) => ({ ...m, num: idx + 1 }));
+    motionsLoaded = true;
+    syncArgListeners();
+    updateTagline();
+    if (currentDebateId && !DEBATES.some(d => d.id === currentDebateId)) {
+      closeDebate();
+    }
+    renderDebates();
+    renderBlog();
+    renderAdminMotions();
+    if (currentDebateId) renderDebateDetail(currentDebateId);
+    const activePage = document.querySelector('.page.active');
+    if (activePage) {
+      if (activePage.id === 'page-stats')       renderStats();
+      if (activePage.id === 'page-leaderboard') renderLeaderboard();
+    }
   });
   reflectionsRef().on('value', snap => { reflectionsCache = snap.val() || {}; renderBlog(); });
   setTimeout(() => { listenersReady = true; }, 3000);
 }
 
-function showApp() {
+function updateTagline() {
+  const el = document.getElementById('masthead-tagline');
+  if (!el) return;
+  const openCount = DEBATES.filter(d => d.status === 'open').length;
+  el.textContent = openCount + ' active motion' + (openCount === 1 ? '' : 's') + ' · debate at your own pace';
+}
+
+function showApp(openAdminTab) {
   document.getElementById('registerPage').style.display  = 'none';
   document.getElementById('mainApp').style.display       = 'block';
   document.getElementById('main-tabs').style.display     = 'flex';
   document.getElementById('masthead-user').style.display = 'flex';
-  document.getElementById('user-name-display').textContent    = user.name;
-  document.getElementById('user-country-display').textContent = user.country;
-  document.getElementById('user-avatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  document.getElementById('masthead-tagline').textContent = DEBATES.filter(d=>d.status==='open').length + ' active motions · debate at your own pace';
+  if (user) {
+    document.getElementById('user-name-display').textContent    = user.name;
+    document.getElementById('user-country-display').textContent = user.country;
+    document.getElementById('user-avatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  } else if (adminUser) {
+    document.getElementById('user-name-display').textContent    = 'Teacher';
+    document.getElementById('user-country-display').textContent = adminUser.email || 'Admin';
+    document.getElementById('user-avatar').textContent          = 'AD';
+  }
+  updateTagline();
+  updateAdminUI();
   renderDebates(); renderBlog();
+  if (openAdminTab && adminUser) {
+    showTab('admin', document.getElementById('admin-tab'));
+  }
 }
 function showRegister() {
   document.getElementById('registerPage').style.display = 'flex';
@@ -931,6 +1140,12 @@ function showRegister() {
 
 function renderDebates() {
   const grid = document.getElementById('debates-grid');
+  if (!grid) return;
+  if (!motionsLoaded) { grid.innerHTML = `<div class="loading">Loading debates…</div>`; return; }
+  if (!DEBATES.length) {
+    grid.innerHTML = `<div class="empty"><strong>No debate motions yet</strong>Your teachers will add the first motions soon.</div>`;
+    return;
+  }
   grid.innerHTML = DEBATES.map(d => {
     const args = Object.values(argsCache[d.id] || {});
     const forCount = args.filter(a=>a.side==='for').length;
@@ -938,10 +1153,10 @@ function renderDebates() {
     const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
     const isNew = newDebates.has(d.id);
     return `<div class="debate-card${isNew?' has-new':''}">
-      <div class="debate-card-header"><div><div class="debate-num">Motion #${d.id}</div><div class="debate-title">${d.title}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div></div><div class="debate-status ${d.status}">${statusLabel}</div></div>
-      <div class="debate-body"><div class="debate-desc">${d.description}</div>
+      <div class="debate-card-header"><div><div class="debate-num">Motion #${d.num}</div><div class="debate-title">${escHtml(d.title)}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div></div><div class="debate-status ${d.status}">${statusLabel}</div></div>
+      <div class="debate-body"><div class="debate-desc">${escHtml(d.description)}</div>
       <div class="debate-meta"><span>🟢 ${forCount} for</span><span>🔴 ${againstCount} against</span><span>💬 ${args.length} arguments</span></div>
-      <div class="debate-actions"><button class="btn" onclick="openDebate(${d.id})">Read arguments →</button>${user && d.status==='open' ? `<button class="btn btn-solid" onclick="openDebate(${d.id}, true)">Post argument</button>` : ''}</div></div></div>`;
+      <div class="debate-actions"><button class="btn" onclick="openDebate('${d.id}')">Read arguments →</button>${user && d.status==='open' ? `<button class="btn btn-solid" onclick="openDebate('${d.id}', true)">Post argument</button>` : ''}</div></div></div>`;
   }).join('');
 }
 
@@ -987,36 +1202,36 @@ function renderDebateDetail(id) {
       return `<div class="argument-item ${a.side}-arg" id="arg-${a._key}">
         <div class="arg-meta"><span class="arg-author">${a.author}</span><span class="side-badge ${a.side}">${a.side==='for'?'🟢 For':'🔴 Against'}</span><span class="arg-country">${a.country||''}</span><span class="arg-time">${formatTime(a.createdAt, a._key)}</span></div>
         <div class="arg-text">${escHtml(a.text)}</div>
-        <div class="arg-actions">${user?`<button class="vote-btn ${votedHere?'voted':''}" onclick="vote(${id},'${a._key}')">${votedHere?'★':'☆'} Strong argument${voteCount?' · '+voteCount:''}</button>`:''} ${canPost?`<button class="vote-btn" onclick="toggleReply('${a._key}')">↩ Reply</button>`:''}</div>
+        <div class="arg-actions">${user?`<button class="vote-btn ${votedHere?'voted':''}" onclick="vote('${id}','${a._key}')">${votedHere?'★':'☆'} Strong argument${voteCount?' · '+voteCount:''}</button>`:''} ${canPost?`<button class="vote-btn" onclick="toggleReply('${a._key}')">↩ Reply</button>`:''}</div>
         ${argReplies.length?`<div class="replies">${repliesHtml}</div>`:''}
-        ${canPost?`<div class="reply-form" id="reply-form-${a._key}"><textarea id="reply-text-${a._key}" placeholder="Your rebuttal or response…"></textarea><button class="btn" style="font-size:12px;padding:.35rem .8rem" onclick="submitReply(${id},'${a._key}')">Post reply</button></div>`:''}
+        ${canPost?`<div class="reply-form" id="reply-form-${a._key}"><textarea id="reply-text-${a._key}" placeholder="Your rebuttal or response…"></textarea><button class="btn" style="font-size:12px;padding:.35rem .8rem" onclick="submitReply('${id}','${a._key}')">Post reply</button></div>`:''}
       </div>`;
     }).join('');
 
   document.getElementById('debate-detail-content').innerHTML = `
     <div class="debate-detail-header">
-      <div class="debate-num">Motion #${d.id}</div><div class="detail-motion">${d.title}</div>
-      <div style="font-size:13.5px;color:var(--muted);margin-top:.4rem">${d.description}</div>
+      <div class="debate-num">Motion #${d.num}</div><div class="detail-motion">${escHtml(d.title)}</div>
+      <div style="font-size:13.5px;color:var(--muted);margin-top:.4rem">${escHtml(d.description)}</div>
       <div class="sides-bar">
         <div class="side-col for-col"><div class="side-col-label">For the motion</div><div class="side-col-count">${forArgs.length}</div><div class="side-col-names">${forNames}</div></div>
         <div class="side-col against-col"><div class="side-col-label">Against the motion</div><div class="side-col-count">${againstArgs.length}</div><div class="side-col-names">${againstNames}</div></div>
       </div>
     </div>
-    ${!user?`<div class="config-note">Join the platform to post arguments and vote.</div>`:!canPost?'':!mySide?`
+    ${!user?`<div class="config-note">Join as a student to post arguments and vote.</div>`:!canPost?'':!mySide?`
     <div class="side-picker" id="arg-form"><h3>Choose your position on this motion</h3><p>You can take a different side for each debate — your choice locks in when you post your first argument.</p>
     <div class="side-picker-btns">
-      <button class="side-pick-btn for-pick" onclick="pickSide(${id},'for')"><span class="pick-icon">🟢</span>For the motion<span class="pick-desc">I argue in favour</span></button>
-      <button class="side-pick-btn against-pick" onclick="pickSide(${id},'against')"><span class="pick-icon">🔴</span>Against the motion<span class="pick-desc">I challenge it</span></button>
+      <button class="side-pick-btn for-pick" onclick="pickSide('${id}','for')"><span class="pick-icon">🟢</span>For the motion<span class="pick-desc">I argue in favour</span></button>
+      <button class="side-pick-btn against-pick" onclick="pickSide('${id}','against')"><span class="pick-icon">🔴</span>Against the motion<span class="pick-desc">I challenge it</span></button>
     </div></div>`:`
     <div class="argument-form" id="arg-form"><h3>Post your argument <span class="side-badge ${mySide}">${mySide==='for'?'🟢 For':'🔴 Against'}</span></h3>
     <textarea id="new-arg-text" placeholder="Make your case clearly and logically. Reference facts, examples from your country, or what you've read. Min. 30 words."></textarea>
-    <button class="btn btn-solid" onclick="submitArgument(${id})">Post argument →</button></div>`}
+    <button class="btn btn-solid" onclick="submitArgument('${id}')">Post argument →</button></div>`}
     <div class="section-label">Arguments (${args.length})</div>
     <div class="arguments-list">${argsHtml}</div>`;
 }
 
 function pickSide(debateId, side) {
-  debateSides[debateId] = side; localStorage.setItem('arena_sides', JSON.stringify(debateSides));
+  debateSides[debateId] = side; localStorage.setItem('dwe_sides', JSON.stringify(debateSides));
   renderDebateDetail(debateId); setTimeout(()=>document.getElementById('new-arg-text')?.focus(), 100);
 }
 function toggleReply(argKey) {
@@ -1054,22 +1269,27 @@ async function vote(debateId, argKey) {
 
 function renderBlog() {
   const sel = document.getElementById('blog-debate-select');
-  if (sel) sel.innerHTML = DEBATES.map(d=>`<option value="${d.id}">Motion #${d.id}: ${d.title.slice(0,50)}…</option>`).join('');
+  if (sel) {
+    sel.innerHTML = DEBATES.length
+      ? DEBATES.map(d=>`<option value="${d.id}">Motion #${d.num}: ${escHtml(d.title.slice(0,50))}${d.title.length>50?'…':''}</option>`).join('')
+      : `<option value="">— no motions yet —</option>`;
+  }
   const list = document.getElementById('blog-posts-list');
   const posts = Object.values(reflectionsCache).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
   if (!posts.length) { list.innerHTML = `<div class="empty"><strong>No reflections yet</strong>After each debate, share what you learned.</div>`; return; }
   list.innerHTML = posts.map(p=>`<div class="blog-post">
-    <div class="blog-post-meta">${p.author} · ${p.country} · ${formatTime(p.createdAt, p.id||p.createdAt)}</div>
-    <div class="blog-post-title">On: "${p.debateTitle}"</div>
+    <div class="blog-post-meta">${escHtml(p.author)} · ${escHtml(p.country)} · ${formatTime(p.createdAt, p.id||p.createdAt)}</div>
+    <div class="blog-post-title">On: "${escHtml(p.debateTitle)}"</div>
     <div class="blog-post-body">${escHtml(p.text)}</div>
     <div class="blog-post-footer"><span>View changed: ${p.changed==='yes'?'Yes, I was persuaded':p.changed==='partly'?'Partly':'No, I hold my position'}</span>${p.side?`<span class="side-badge ${p.side}" style="font-size:10px">${p.side==='for'?'🟢 For':'🔴 Against'}</span>`:''}</div>
   </div>`).join('');
 }
 
 async function submitReflection() {
-  if (!user) { showToast('Please join first.'); return; }
+  if (!user) { showToast('Please join as a student first.'); return; }
   const text = document.getElementById('blog-text').value.trim();
-  const debId = parseInt(document.getElementById('blog-debate-select').value);
+  const debId = document.getElementById('blog-debate-select').value;
+  if (!debId) { showToast('No debate motion selected.'); return; }
   const changed = document.getElementById('blog-changed').value;
   if (text.split(/\s+/).length < 40) { showToast('Please write at least 80 words.'); return; }
   const debate = DEBATES.find(d=>d.id===debId); showToast('Publishing…');
@@ -1129,7 +1349,7 @@ function renderStats() {
     const majority = Math.max(forCount, against);
     const heatScore = total > 0 ? Math.round(100 - ((majority / total - 0.5) * 2 * 100)) : 0;
     const forPct   = total > 0 ? Math.round((forCount / total) * 100) : 50;
-    return { id:d.id, title:d.title, forCount, against, total, heatScore, forPct,
+    return { id:d.id, num:d.num, title:d.title, forCount, against, total, heatScore, forPct,
              dominant: forCount >= against ? 'for' : 'against',
              domCount: majority, minCount: Math.min(forCount, against) };
   }).filter(Boolean);
@@ -1150,10 +1370,10 @@ function renderStats() {
     const badge = type === 'heated'
       ? `<span class="heat-badge hot">🔥 ${s.heatScore}% split</span>`
       : `<span class="heat-badge ${s.dominant==='for'?'for-wins':'against-wins'}">${s.dominant==='for'?'🟢 For leads':'🔴 Against leads'} · ${Math.round((s.domCount/s.total)*100)}%</span>`;
-    return `<div class="stat-card" onclick="openDebate(${s.id})" style="cursor:pointer">
+    return `<div class="stat-card" onclick="openDebate('${s.id}')" style="cursor:pointer">
       <div class="stat-card-header">
-        <div class="stat-card-title">${s.title}</div>
-        <div class="stat-card-num">Motion #${s.id}</div>
+        <div class="stat-card-title">${escHtml(s.title)}</div>
+        <div class="stat-card-num">Motion #${s.num}</div>
       </div>
       <div class="ratio-bar"><div class="ratio-bar-fill" style="width:${s.forPct}%"></div></div>
       <div class="ratio-labels">
@@ -1176,7 +1396,7 @@ function register() {
   if (!country) { err.textContent = 'Please select your school.'; return; }
   err.textContent = '';
   user = { id:'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), name, country, joinedAt:new Date().toISOString() };
-  localStorage.setItem('arena_user', JSON.stringify(user));
+  localStorage.setItem('dwe_user', JSON.stringify(user));
   showApp();
 }
 
@@ -1188,14 +1408,180 @@ function showTab(tab, el) {
   if (tab==='blog')        renderBlog();
   if (tab==='leaderboard') renderLeaderboard();
   if (tab==='stats')       renderStats();
+  if (tab==='admin')       renderAdminMotions();
 }
 
-function formatTime(iso, seed) {
+// ── ADMIN / TEACHER MANAGEMENT ──
+function openAdminModal() {
+  if (adminUser) {
+    showApp(true);
+    return;
+  }
+  document.getElementById('admin-login-error').textContent = '';
+  document.getElementById('adminModal').classList.add('open');
+  setTimeout(() => document.getElementById('admin-email')?.focus(), 50);
+}
+function closeAdminModal() {
+  document.getElementById('adminModal').classList.remove('open');
+  document.getElementById('admin-password').value = '';
+  document.getElementById('admin-login-error').textContent = '';
+}
+async function adminLogin() {
+  const email = document.getElementById('admin-email').value.trim();
+  const pass  = document.getElementById('admin-password').value;
+  const err   = document.getElementById('admin-login-error');
+  const btn   = document.getElementById('admin-login-submit');
+  if (!email || !pass) { err.textContent = 'Please enter email and password.'; return; }
+  err.textContent = '';
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    closeAdminModal();
+    showApp(true);
+    showToast('Signed in as teacher ✓');
+  } catch(e) {
+    err.textContent = 'Invalid email or password.';
+    console.error(e);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in →';
+  }
+}
+async function adminLogout() {
+  await auth.signOut();
+  cancelEditMotion();
+  showToast('Signed out');
+  if (user) {
+    showTab('debates', document.querySelector('.tab[onclick*="debates"]'));
+  } else {
+    showRegister();
+    document.getElementById('main-tabs').style.display = 'none';
+    document.getElementById('masthead-user').style.display = 'none';
+  }
+}
+function updateAdminUI() {
+  const adminTab = document.getElementById('admin-tab');
+  const navBtn   = document.getElementById('admin-login-nav-btn');
+  const emailEl  = document.getElementById('admin-email-display');
+  if (adminTab) adminTab.style.display = adminUser ? '' : 'none';
+  if (navBtn)   navBtn.style.display   = adminUser ? 'none' : '';
+  if (emailEl)  emailEl.textContent    = adminUser ? (adminUser.email || 'Teacher') : '—';
+  if (adminUser) renderAdminMotions();
+}
+function renderAdminMotions() {
+  const list  = document.getElementById('admin-motion-list');
+  const count = document.getElementById('admin-motion-count');
+  if (!list) return;
+  if (count) count.textContent = DEBATES.length;
+  if (!motionsLoaded) { list.innerHTML = `<div class="loading">Loading motions…</div>`; return; }
+  if (!DEBATES.length) {
+    list.innerHTML = `<div class="empty"><strong>No motions yet</strong>Use the form above to add your first motion from Padlet.</div>`;
+    return;
+  }
+  list.innerHTML = DEBATES.map(d => {
+    const argCount = Object.keys(argsCache[d.id] || {}).length;
+    const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
+    return `<div class="admin-motion-card">
+      <div class="admin-motion-top">
+        <div>
+          <div class="debate-num">Motion #${d.num} · ${argCount} argument${argCount===1?'':'s'}</div>
+          <div class="debate-title">${escHtml(d.title)}</div>
+          <div class="debate-desc" style="margin:.35rem 0 0">${escHtml(d.description)}</div>
+        </div>
+        <div class="debate-status ${d.status}">${statusLabel}</div>
+      </div>
+      <div class="admin-motion-actions">
+        <select class="admin-status-select" onchange="updateMotionStatus('${d.id}', this.value)" title="Change status">
+          <option value="open" ${d.status==='open'?'selected':''}>Open</option>
+          <option value="reflection" ${d.status==='reflection'?'selected':''}>Reflection</option>
+          <option value="closed" ${d.status==='closed'?'selected':''}>Closed</option>
+        </select>
+        <button class="btn btn-sm" onclick="editMotion('${d.id}')">✏️ Edit</button>
+        <button class="btn btn-sm btn-against" onclick="deleteMotion('${d.id}')">🗑️ Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function saveMotion() {
+  if (!adminUser) { showToast('Teacher sign-in required.'); return; }
+  const editId = document.getElementById('admin-edit-id').value;
+  const title  = document.getElementById('admin-title').value.trim();
+  const desc   = document.getElementById('admin-desc').value.trim();
+  const status = document.getElementById('admin-status').value;
+  if (!title) { showToast('Please enter a motion title.'); return; }
+  const btn = document.getElementById('admin-save-btn');
+  btn.disabled = true;
+  try {
+    if (editId) {
+      await motionsRef().child(editId).update({ title, description: desc, status });
+      showToast('Motion updated ✓');
+      cancelEditMotion();
+    } else {
+      await motionsRef().push({ title, description: desc, status, createdAt: new Date().toISOString() });
+      document.getElementById('admin-title').value = '';
+      document.getElementById('admin-desc').value  = '';
+      document.getElementById('admin-status').value = 'open';
+      showToast('Motion added ✓');
+    }
+  } catch(e) {
+    showToast('⚠️ Permission denied or connection error.');
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+function editMotion(id) {
+  const d = DEBATES.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('admin-edit-id').value = d.id;
+  document.getElementById('admin-title').value   = d.title;
+  document.getElementById('admin-desc').value    = d.description;
+  document.getElementById('admin-status').value  = d.status;
+  document.getElementById('admin-form-heading').textContent = 'Edit Motion #' + d.num;
+  document.getElementById('admin-save-btn').textContent     = 'Save changes ✓';
+  document.getElementById('admin-cancel-btn').style.display = '';
+  document.getElementById('admin-motion-form')?.scrollIntoView({ behavior: 'smooth' });
+}
+function cancelEditMotion() {
+  document.getElementById('admin-edit-id').value = '';
+  document.getElementById('admin-title').value   = '';
+  document.getElementById('admin-desc').value    = '';
+  document.getElementById('admin-status').value  = 'open';
+  document.getElementById('admin-form-heading').textContent = 'Add a new debate motion';
+  document.getElementById('admin-save-btn').textContent     = 'Add motion →';
+  document.getElementById('admin-cancel-btn').style.display = 'none';
+}
+async function updateMotionStatus(id, status) {
+  if (!adminUser) return;
+  try {
+    await motionsRef().child(id).update({ status });
+    showToast('Status updated ✓');
+  } catch(e) {
+    showToast('⚠️ Could not update status.');
+    console.error(e);
+  }
+}
+async function deleteMotion(id) {
+  if (!adminUser) return;
+  const d = DEBATES.find(x => x.id === id);
+  const label = d ? `"${d.title}"` : 'this motion';
+  if (!confirm(`Delete ${label}?\n\nThis removes the motion from the platform.`)) return;
+  try {
+    await motionsRef().child(id).remove();
+    if (document.getElementById('admin-edit-id').value === id) cancelEditMotion();
+    showToast('Motion deleted');
+  } catch(e) {
+    showToast('⚠️ Could not delete motion.');
+    console.error(e);
+  }
+}
+
+function formatTime(iso) {
   if (!iso) return '';
-  let hash = 0; const str = String(seed||iso);
-  for (let i=0; i<str.length; i++) hash = (hash*31+str.charCodeAt(i))>>>0;
-  const day=(hash%28)+1, pad=n=>String(n).padStart(2,'0');
-  return `${pad(day)} Jan 2026, ${pad(hash%24)}:${pad((hash>>4)%60)}`;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
 let toastTimer;
@@ -1206,13 +1592,16 @@ function showToast(msg) {
 
 document.addEventListener('DOMContentLoaded', function() {
   const enterBtn=document.getElementById('enter-btn'), nameField=document.getElementById('reg-name'), homeBtn=document.getElementById('home-btn');
+  const adminPassField=document.getElementById('admin-password');
   if (enterBtn)  enterBtn.addEventListener('click', register);
   if (nameField) nameField.addEventListener('keydown', e=>{ if(e.key==='Enter') register(); });
+  if (adminPassField) adminPassField.addEventListener('keydown', e=>{ if(e.key==='Enter') adminLogin(); });
   if (homeBtn)   homeBtn.addEventListener('click', ()=>{
     if (confirm('Go back to the landing page? You will need to re-enter your details.')) {
-      localStorage.removeItem('arena_user'); localStorage.removeItem('arena_sides');
+      localStorage.removeItem('dwe_user'); localStorage.removeItem('dwe_sides');
       user=null; debateSides={};
       document.getElementById('reg-name').value=''; document.getElementById('reg-country').value=''; document.getElementById('reg-error').textContent='';
+      if (adminUser) auth.signOut();
       showRegister(); document.getElementById('main-tabs').style.display='none'; document.getElementById('masthead-user').style.display='none';
     }
   });
