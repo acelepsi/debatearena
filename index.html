@@ -179,6 +179,14 @@
   /* ── INLINE SVG & DOT INDICATORS ── */
   .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ico-sm { width: 13px; height: 13px; }
+  .flag-svg {
+    display: inline-block;
+    width: 17px; height: 12px;
+    border-radius: 2px;
+    vertical-align: -1.5px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.14);
+  }
   .dot {
     display: inline-block;
     width: 7px; height: 7px;
@@ -1134,7 +1142,12 @@
         <div class="landing-eyebrow">eTwinning · International Debate Platform</div>
         <div class="landing-brand-title">The <em>Arena</em></div>
         <p class="landing-brand-desc">An asynchronous debate platform dedicated to an eTwinning project: <strong>Debating With eTwinning</strong>. Explore monthly motions proposed by students, choose your stand, and exchange perspectives across borders.</p>
-        <div class="hero-partners">🇹🇷 Türkiye &nbsp;·&nbsp; 🇮🇹 Italy</div>
+        <div class="hero-partners">
+          <svg class="flag-svg" viewBox="0 0 30 20" aria-label="Türkiye"><rect width="30" height="20" fill="#E30A17"/><circle cx="11.5" cy="10" r="5" fill="#fff"/><circle cx="12.8" cy="10" r="4" fill="#E30A17"/><polygon points="16.5,10 18.8,10.75 17.4,8.8 17.4,11.2 18.8,9.25" fill="#fff"/></svg>
+          Türkiye &nbsp;·&nbsp;
+          <svg class="flag-svg" viewBox="0 0 30 20" aria-label="Italy"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>
+          Italy
+        </div>
       </div>
 
       <div>
@@ -1173,8 +1186,8 @@
       <label for="reg-country">School</label>
       <select id="reg-country">
         <option value="">— select your school —</option>
-        <option value="Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷">Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷</option>
-        <option value="ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹">ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹</option>
+        <option value="Lüleburgaz Atatürk Anadolu Lisesi (Türkiye)">Lüleburgaz Atatürk Anadolu Lisesi (Türkiye)</option>
+        <option value="ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA (Italy)">ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA (Italy)</option>
       </select>
 
       <div class="error-msg" id="reg-error" style="font-size:12px;color:var(--against);margin-top:.6rem;min-height:1.2em"></div>
@@ -1222,7 +1235,12 @@
 
   <section class="hero-strip">
     <div class="hero-strip-left">
-      <div class="hero-partners">🇹🇷 Türkiye &nbsp;·&nbsp; 🇮🇹 Italy &nbsp;·&nbsp; eTwinning</div>
+      <div class="hero-partners">
+        <svg class="flag-svg" viewBox="0 0 30 20" aria-label="Türkiye"><rect width="30" height="20" fill="#E30A17"/><circle cx="11.5" cy="10" r="5" fill="#fff"/><circle cx="12.8" cy="10" r="4" fill="#E30A17"/><polygon points="16.5,10 18.8,10.75 17.4,8.8 17.4,11.2 18.8,9.25" fill="#fff"/></svg>
+        Türkiye &nbsp;·&nbsp;
+        <svg class="flag-svg" viewBox="0 0 30 20" aria-label="Italy"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>
+        Italy &nbsp;·&nbsp; eTwinning
+      </div>
       <div class="hero-strip-title">Debating With eTwinning</div>
       <div class="hero-strip-sub">Read monthly student-proposed motions, pick your side, and build your case at your own pace.</div>
     </div>
@@ -1626,6 +1644,18 @@ function updateTagline() {
   el.textContent = openCount + ' active motion' + (openCount === 1 ? '' : 's') + ' · debate at your own pace';
 }
 
+const FLAG_TR_SVG = `<svg class="flag-svg" viewBox="0 0 30 20" aria-label="Türkiye"><rect width="30" height="20" fill="#E30A17"/><circle cx="11.5" cy="10" r="5" fill="#fff"/><circle cx="12.8" cy="10" r="4" fill="#E30A17"/><polygon points="16.5,10 18.8,10.75 17.4,8.8 17.4,11.2 18.8,9.25" fill="#fff"/></svg>`;
+const FLAG_IT_SVG = `<svg class="flag-svg" viewBox="0 0 30 20" aria-label="Italy"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>`;
+function formatSchoolHtml(str) {
+  if (!str) return '';
+  let s = String(str);
+  const isTR = s.includes('🇹🇷') || /türkiye|turkey|lüleburgaz/i.test(s);
+  const isIT = s.includes('🇮🇹') || /italy|italia|savoia/i.test(s);
+  s = s.replace(/🇹🇷|🇮🇹/g, '').replace(/\s*\((Türkiye|Italy)\)\s*$/i, '').trim();
+  const flag = isTR ? FLAG_TR_SVG + ' ' : isIT ? FLAG_IT_SVG + ' ' : '';
+  return flag + escHtml(s);
+}
+
 function showApp(openAdminTab) {
   document.getElementById('registerPage').style.display  = 'none';
   document.getElementById('mainApp').style.display       = 'block';
@@ -1633,7 +1663,7 @@ function showApp(openAdminTab) {
   document.getElementById('masthead-user').style.display = 'flex';
   if (user) {
     document.getElementById('user-name-display').textContent    = user.name;
-    document.getElementById('user-country-display').textContent = user.country;
+    document.getElementById('user-country-display').innerHTML   = formatSchoolHtml(user.country);
     document.getElementById('user-avatar').textContent = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
   } else if (adminUser) {
     document.getElementById('user-name-display').textContent    = 'Teacher';
@@ -1786,7 +1816,7 @@ function renderDebateDetail(id) {
       const argReplies = Object.values(repliesMap[a._key]||{}).sort((x,y)=>(x.createdAt||'').localeCompare(y.createdAt||''));
       const repliesHtml = argReplies.map(r=>`<div class="reply-item"><div class="reply-meta"><span class="reply-author">${escHtml(r.author)}</span><span class="side-badge ${r.side||''}" style="font-size:9px;padding:1px 6px">${r.side==='for'?'For':'Against'}</span><span class="reply-time">${formatTime(r.createdAt, r.author+r.createdAt)}</span></div><div class="reply-text">${escHtml(r.text)}</div></div>`).join('');
       return `<div class="argument-item ${a.side}-arg" id="arg-${a._key}">
-        <div class="arg-meta"><span class="arg-author">${escHtml(a.author)}</span><span class="side-badge ${a.side}">${a.side==='for'?'For':'Against'}</span><span class="arg-country">${escHtml(a.country||'')}</span><span class="arg-time">${formatTime(a.createdAt, a._key)}</span></div>
+        <div class="arg-meta"><span class="arg-author">${escHtml(a.author)}</span><span class="side-badge ${a.side}">${a.side==='for'?'For':'Against'}</span><span class="arg-country">${formatSchoolHtml(a.country||'')}</span><span class="arg-time">${formatTime(a.createdAt, a._key)}</span></div>
         <div class="arg-text">${escHtml(a.text)}</div>
         <div class="arg-actions">${user?`<button class="vote-btn ${votedHere?'voted':''}" onclick="vote('${id}','${a._key}')">${votedHere?'★':'☆'} Strong argument${voteCount?' · '+voteCount:''}</button>`:''} ${canPost?`<button class="vote-btn" onclick="toggleReply('${a._key}')">↩ Reply</button>`:''}</div>
         ${argReplies.length?`<div class="replies">${repliesHtml}</div>`:''}
@@ -1871,7 +1901,7 @@ function renderBlog() {
   const posts = Object.values(reflectionsCache).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
   if (!posts.length) { list.innerHTML = `<div class="empty"><strong>No reflections yet</strong>After each debate, share what you learned.</div>`; return; }
   list.innerHTML = posts.map(p=>`<div class="blog-post">
-    <div class="blog-post-meta">${escHtml(p.author)} · ${escHtml(p.country)} · ${formatTime(p.createdAt, p.id||p.createdAt)}</div>
+    <div class="blog-post-meta">${escHtml(p.author)} · ${formatSchoolHtml(p.country)} · ${formatTime(p.createdAt, p.id||p.createdAt)}</div>
     <div class="blog-post-title">On: "${escHtml(p.debateTitle)}"</div>
     <div class="blog-post-body">${escHtml(p.text)}</div>
     <div class="blog-post-footer"><span>View changed: ${p.changed==='yes'?'Yes, I was persuaded':p.changed==='partly'?'Partly':'No, I hold my position'}</span>${p.side?`<span class="side-badge ${p.side}" style="font-size:10px">${p.side==='for'?'For':'Against'}</span>`:''}</div>
@@ -1916,7 +1946,7 @@ function renderLeaderboard() {
     return `<div class="lb-row">
       <div class="lb-rank ${rankClass(i)}">${rankSymbol(i)}</div>
       <div class="lb-avatar">${initials}</div>
-      <div class="lb-info"><div class="lb-name">${r.name}</div><div class="lb-school">${r.country||''}</div></div>
+      <div class="lb-info"><div class="lb-name">${escHtml(r.name)}</div><div class="lb-school">${formatSchoolHtml(r.country||'')}</div></div>
       <div class="lb-stats">
         <div style="text-align:right"><div class="lb-count">${r.total}</div><div class="lb-count-label">argument${r.total!==1?'s':''}</div></div>
         <div class="lb-sides">
