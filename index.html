@@ -13,18 +13,23 @@
 <style>
   /* ── TOKENS ── */
   :root {
-    --ink:       #1a1814;
-    --paper:     #f5f2eb;
-    --cream:     #ede9df;
-    --gold:      #c9a84c;
-    --gold-lt:   #f0dfa0;
-    --for:       #1d6b47;
-    --for-lt:    #d4ede1;
-    --against:   #8b2a2a;
-    --against-lt:#f5dada;
-    --muted:     #7a7369;
-    --border:    rgba(26,24,20,0.12);
-    --radius:    6px;
+    --ink:       #171512;
+    --ink-soft:  #28241e;
+    --paper:     #f6f3ec;
+    --cream:     #ece7dc;
+    --gold:      #b8923a;
+    --gold-br:   #d4b05c;
+    --gold-lt:   #f3e5bd;
+    --for:       #1b6945;
+    --for-lt:    #d8efe4;
+    --against:   #922b2b;
+    --against-lt:#f6dddd;
+    --muted:     #736c62;
+    --border:    rgba(23,21,18,0.11);
+    --shadow-sm: 0 1px 3px rgba(23,21,18,0.05);
+    --shadow-md: 0 10px 28px rgba(23,21,18,0.08);
+    --radius:    10px;
+    --radius-sm: 6px;
     --ff-head:   'Playfair Display', Georgia, serif;
     --ff-body:   'DM Sans', sans-serif;
     --ff-mono:   'DM Mono', monospace;
@@ -35,21 +40,22 @@
   body {
     font-family: var(--ff-body);
     background: var(--paper);
+    background-image: radial-gradient(circle at 15% 0%, rgba(184,146,58,0.07), transparent 45%);
     color: var(--ink);
     min-height: 100vh;
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* ── LAYOUT ── */
-  .shell { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .shell { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem 4.5rem; }
 
   /* ── MASTHEAD ── */
   .masthead {
-    border-bottom: 2px solid var(--ink);
-    padding: 2rem 0 1.25rem;
-    margin-bottom: 2.5rem;
+    padding: 1.75rem 0 1.25rem;
+    margin-bottom: 1.25rem;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
@@ -61,11 +67,11 @@
     letter-spacing: .18em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: .35rem;
+    margin-bottom: .25rem;
   }
   .masthead h1 {
     font-family: var(--ff-head);
-    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-size: clamp(1.9rem, 4.5vw, 2.75rem);
     font-weight: 700;
     letter-spacing: -.02em;
     line-height: 1.05;
@@ -75,29 +81,113 @@
     color: var(--gold);
   }
   .masthead-tagline {
-    margin-top: .4rem;
-    font-size: 13px;
-    color: var(--muted);
+    display: none;
   }
   .masthead-user {
     display: flex;
     align-items: center;
-    gap: .75rem;
+    gap: .65rem;
     font-size: 13px;
   }
+  .user-chip {
+    display: flex; align-items: center; gap: .6rem;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: .28rem .85rem .28rem .32rem;
+    box-shadow: var(--shadow-sm);
+  }
   .avatar {
-    width: 38px; height: 38px;
+    width: 32px; height: 32px;
     border-radius: 50%;
     background: var(--ink);
     color: var(--paper);
     display: flex; align-items: center; justify-content: center;
     font-family: var(--ff-mono);
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 500;
     flex-shrink: 0;
   }
-  .avatar-info strong { display: block; font-size: 13px; font-weight: 500; }
-  .avatar-info span { font-size: 11px; color: var(--muted); }
+  .avatar-info strong { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.2; }
+  .avatar-info span { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.2; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── HERO STATS STRIP ── */
+  .hero-strip {
+    background: var(--ink);
+    background-image: radial-gradient(circle at 88% 20%, rgba(212,176,92,0.22), transparent 55%);
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: 1.35rem 1.75rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-md);
+  }
+  .hero-strip-left { max-width: 520px; }
+  .hero-partners {
+    display: inline-flex; align-items: center; gap: .45rem;
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--gold-br);
+    background: rgba(212,176,92,0.12);
+    border: 1px solid rgba(212,176,92,0.28);
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: .55rem;
+  }
+  .hero-strip-title {
+    font-family: var(--ff-head);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: .2rem;
+  }
+  .hero-strip-sub {
+    font-size: 12.5px;
+    color: rgba(246,243,236,0.72);
+  }
+  .hero-kpis {
+    display: flex; gap: 1.75rem; align-items: center; flex-wrap: wrap;
+  }
+  .hero-kpi {
+    text-align: left;
+    padding-left: 1.25rem;
+    border-left: 1px solid rgba(246,243,236,0.14);
+  }
+  .hero-kpi:first-child { border-left: none; padding-left: 0; }
+  .hero-kpi-val {
+    font-family: var(--ff-head);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--gold-br);
+  }
+  .hero-kpi-lbl {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(246,243,236,0.62);
+    margin-top: .2rem;
+  }
+
+  /* ── INLINE SVG & DOT INDICATORS ── */
+  .ico { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ico-sm { width: 13px; height: 13px; }
+  .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.for     { background: var(--for); }
+  .dot.against { background: var(--against); }
+  .dot.muted   { background: var(--muted); }
   .side-badge {
     display: inline-block;
     padding: 2px 8px;
@@ -152,63 +242,87 @@
   /* ── NAV TABS ── */
   .tabs {
     display: flex;
-    gap: 0;
-    border-bottom: 1.5px solid var(--ink);
-    margin-bottom: 2rem;
+    gap: .35rem;
+    flex-wrap: wrap;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .3rem;
+    margin-bottom: 1.75rem;
   }
   .tab {
-    padding: .6rem 1.25rem;
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .52rem 1rem;
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
     border: none;
-    background: none;
+    border-radius: calc(var(--radius) - 3px);
+    background: transparent;
     font-family: var(--ff-body);
     color: var(--muted);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1.5px;
-    transition: color .15s;
+    transition: background .15s, color .15s, box-shadow .15s;
   }
-  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
-  .tab:hover { color: var(--ink); }
+  .tab.active {
+    background: white;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab:hover:not(.active) { color: var(--ink); background: rgba(255,255,255,0.5); }
 
   /* ── PAGE ── */
   .page { display: none; }
   .page.active { display: block; }
 
-  /* ── DEBATE CARDS ── */
-  .debates-grid { display: flex; flex-direction: column; gap: 1.25rem; }
+  /* ── DEBATE CARDS (2-COLUMN EDITORIAL GRID) ── */
+  .debates-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
   .debate-card {
     background: white;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-    transition: box-shadow .2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  .debate-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+  .debate-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(184,146,58,0.65);
+    box-shadow: var(--shadow-md);
+  }
   .debate-card-header {
-    padding: 1.25rem 1.5rem .9rem;
+    padding: 1.2rem 1.35rem .65rem;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 1rem;
+    gap: .85rem;
   }
   .debate-num {
     font-family: var(--ff-mono);
     font-size: 10px;
     color: var(--muted);
-    margin-bottom: .25rem;
-    letter-spacing: .1em;
+    margin-bottom: .35rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: .45rem; flex-wrap: wrap;
   }
   .debate-title {
     font-family: var(--ff-head);
-    font-size: 1.15rem;
+    font-size: 1.16rem;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.3;
+    color: var(--ink);
   }
   .debate-status {
     flex-shrink: 0;
-    font-size: 10px;
+    font-size: 9.5px;
     font-family: var(--ff-mono);
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -216,17 +330,54 @@
     border-radius: 99px;
     border: 1px solid var(--border);
     color: var(--muted);
+    font-weight: 500;
   }
-  .debate-status.open { border-color: var(--for); color: var(--for); background: var(--for-lt); }
-  .debate-status.reflection { border-color: var(--gold); color: #9a6e00; background: var(--gold-lt); }
-  .debate-body { padding: .1rem 1.5rem 1.25rem; }
-  .debate-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 1rem; line-height: 1.55; }
+  .debate-status.open { border-color: rgba(27,105,69,0.35); color: var(--for); background: var(--for-lt); }
+  .debate-status.reflection { border-color: rgba(184,146,58,0.45); color: #8c6508; background: var(--gold-lt); }
+  .debate-body {
+    padding: 0 1.35rem 1.2rem;
+    display: flex; flex-direction: column; flex: 1; justify-content: flex-end;
+  }
+  .debate-desc {
+    font-size: 13px; color: var(--muted); margin-bottom: 1rem; line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-balance { margin: .55rem 0 1rem; }
+  .card-balance-bar {
+    height: 5px; border-radius: 99px;
+    background: var(--cream);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: .5rem;
+  }
+  .card-balance-for     { background: var(--for); height: 100%; transition: width .35s ease; }
+  .card-balance-against { background: var(--against); height: 100%; transition: width .35s ease; }
   .debate-meta {
-    display: flex; gap: 1.5rem; font-size: 12px; color: var(--muted);
+    display: flex; gap: 1rem; font-size: 11.5px; color: var(--muted);
     font-family: var(--ff-mono);
-    margin-bottom: 1rem;
+    align-items: center; flex-wrap: wrap;
   }
-  .debate-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .meta-item { display: inline-flex; align-items: center; gap: .35rem; }
+  .meta-prompt { font-family: var(--ff-body); font-size: 12px; color: var(--muted); font-style: italic; }
+  .debate-actions {
+    display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    padding-top: .8rem;
+    border-top: 1px solid var(--border);
+  }
+  .card-read-link {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-size: 12.5px; font-weight: 500; color: var(--ink);
+    transition: color .15s;
+  }
+  .debate-card:hover .card-read-link { color: var(--gold); }
+  .your-side-pill {
+    display: inline-flex; align-items: center; gap: .3rem;
+    padding: 1px 7px; border-radius: 99px;
+    font-size: 9.5px; font-family: var(--ff-mono); font-weight: 500;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .your-side-pill.for     { background: var(--for-lt); color: var(--for); }
+  .your-side-pill.against { background: var(--against-lt); color: var(--against); }
 
   /* ── ARGUMENT THREAD ── */
   .debate-detail { display: none; }
@@ -405,48 +556,123 @@
   .blog-post-body { font-size: 13.5px; line-height: 1.65; color: #333; }
   .blog-post-footer { margin-top: .75rem; font-size: 11px; color: var(--muted); font-family: var(--ff-mono); display: flex; gap: 1rem; }
 
-  /* ── REGISTER PAGE ── */
+  /* ── TWO-PANEL EDITORIAL LANDING PAGE ── */
   .register-page {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.25rem;
+  }
+  .landing-split {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    width: 100%;
+    max-width: 920px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 22px 55px rgba(23,21,18,0.12);
+    background: white;
+  }
+  .landing-brand {
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 12% 15%, rgba(212,176,92,0.2), transparent 50%),
+      radial-gradient(circle at 90% 90%, rgba(27,105,69,0.18), transparent 50%);
+    color: var(--paper);
+    padding: 2.75rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .landing-eyebrow {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold-br);
+    margin-bottom: .75rem;
+  }
+  .landing-brand-title {
+    font-family: var(--ff-head);
+    font-size: clamp(2.1rem, 4vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: .9rem;
+  }
+  .landing-brand-title em { color: var(--gold-br); font-style: italic; }
+  .landing-brand-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(246,243,236,0.78);
+    margin-bottom: 1.35rem;
+  }
+  .landing-live-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(246,243,236,0.14);
+    border-bottom: 1px solid rgba(246,243,236,0.14);
+  }
+  .landing-stat-val {
+    font-family: var(--ff-head);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--gold-br);
+    line-height: 1.1;
+  }
+  .landing-stat-lbl {
+    font-family: var(--ff-mono);
+    font-size: 9.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(246,243,236,0.6);
+    margin-top: .2rem;
+  }
+  .landing-brand-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  .landing-brand-logos {
+    display: flex; align-items: center; gap: .85rem;
+  }
+  .landing-brand-logos img {
+    height: 34px; width: auto; object-fit: contain; border-radius: 4px;
+    background: white; padding: 2px;
+  }
+  .landing-brand-logos img.eu-flag { height: 26px; padding: 0; }
+  .landing-brand-tag {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: rgba(246,243,236,0.6);
   }
   .register-card {
     background: white;
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius);
-    padding: 2.25rem 2rem;
-    width: 100%;
-    max-width: 460px;
+    padding: 2.75rem 2.35rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .register-card .modal-logo {
     font-family: var(--ff-head);
-    font-size: 1.75rem;
+    font-size: 1.65rem;
     font-weight: 700;
-    margin-bottom: .25rem;
+    margin-bottom: .3rem;
   }
   .register-card .modal-logo em { color: var(--gold); font-style: italic; }
-  .register-card .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.75rem; line-height: 1.5; }
-  .register-card label { display: block; font-size: 12px; font-weight: 500; margin-bottom: .35rem; margin-top: 1rem; letter-spacing: .03em; text-transform: uppercase; }
-  .side-choice { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .5rem; }
-  .side-opt {
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1rem;
-    cursor: pointer;
-    transition: border-color .15s, background .15s;
+  .register-card .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.4rem; line-height: 1.5; }
+  .register-card label { display: block; font-size: 11px; font-weight: 500; margin-bottom: .35rem; margin-top: 1rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .register-actions { margin-top: 1.5rem; }
+  .register-teacher-row {
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
     text-align: center;
-    user-select: none;
   }
-  .side-opt:hover { border-color: var(--ink); background: var(--cream); }
-  .side-opt.selected-for    { border-color: var(--for) !important; background: var(--for-lt) !important; }
-  .side-opt.selected-against{ border-color: var(--against) !important; background: var(--against-lt) !important; }
-  .side-opt-icon { font-size: 1.5rem; margin-bottom: .3rem; }
-  .side-opt-label { font-size: 13px; font-weight: 500; }
-  .side-opt-desc { font-size: 11px; color: var(--muted); margin-top: .2rem; line-height: 1.4; }
-  .register-actions { margin-top: 1.75rem; }
   .error-msg { font-size: 12px; color: var(--against); margin-top: .5rem; min-height: 1.2em; }
 
   /* ── TOAST ── */
@@ -785,10 +1011,62 @@
   }
   .btn-sm { padding: .35rem .75rem; font-size: 12px; }
 
-  /* ── MONTHLY CATALOGS ── */
-  .month-filter-bar {
-    display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+  /* ── CATALOG TOOLBAR & SEARCH ── */
+  .catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem;
+    flex-wrap: wrap;
     margin-bottom: 1.75rem;
+  }
+  .month-filter-bar {
+    display: flex; gap: .45rem; flex-wrap: wrap; align-items: center;
+  }
+  .search-box {
+    position: relative;
+    min-width: 230px;
+    flex: 0 1 280px;
+  }
+  .search-box .ico {
+    position: absolute;
+    left: .75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search-box input {
+    width: 100%;
+    padding: .46rem 2rem .46rem 2.15rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: white;
+    font-family: var(--ff-body);
+    font-size: 13px;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .search-box input:focus { outline: none; border-color: var(--ink); }
+  .search-clear {
+    position: absolute; right: .55rem; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 14px; line-height: 1; padding: 2px 5px; display: none;
+  }
+  .search-clear:hover { color: var(--ink); }
+
+  @media (max-width: 780px) {
+    .landing-split { grid-template-columns: 1fr; max-width: 480px; }
+    .landing-brand { padding: 2rem 1.75rem; gap: 1.4rem; }
+    .register-card { padding: 2rem 1.75rem; }
+    .debates-grid { grid-template-columns: 1fr; }
+    .hero-strip { padding: 1.15rem 1.25rem; }
+    .hero-kpi { padding-left: 1rem; }
+    .search-box { flex: 1 1 100%; }
+  }
+  @media (max-width: 560px) {
+    .form-row { grid-template-columns: 1fr; }
+    .sides-bar { grid-template-columns: 1fr; }
   }
   .month-pill {
     display: inline-flex; align-items: center; gap: .4rem;
@@ -850,35 +1128,66 @@
 <body>
 
 <div id="registerPage" class="register-page">
-  <div class="register-card">
-    <div class="modal-logo">The <em>Arena</em></div>
-    <div class="modal-sub">An asynchronous debate platform dedicated to an eTwinning project: Debating With eTwinning.<br>Fill in your details to join and start debating.</div>
+  <div class="landing-split">
+    <div class="landing-brand">
+      <div>
+        <div class="landing-eyebrow">eTwinning · International Debate Platform</div>
+        <div class="landing-brand-title">The <em>Arena</em></div>
+        <p class="landing-brand-desc">An asynchronous debate platform dedicated to an eTwinning project: <strong>Debating With eTwinning</strong>. Explore monthly motions proposed by students, choose your stand, and exchange perspectives across borders.</p>
+        <div class="hero-partners">🇹🇷 Türkiye &nbsp;·&nbsp; 🇮🇹 Italy</div>
+      </div>
 
-    <label>Your full name</label>
-    <input type="text" id="reg-name" placeholder="e.g. Harry Potter" autocomplete="off">
+      <div>
+        <div class="landing-live-stats">
+          <div>
+            <div class="landing-stat-val" id="landing-stat-motions">—</div>
+            <div class="landing-stat-lbl">Motions</div>
+          </div>
+          <div>
+            <div class="landing-stat-val" id="landing-stat-args">—</div>
+            <div class="landing-stat-lbl">Arguments</div>
+          </div>
+          <div>
+            <div class="landing-stat-val" id="landing-stat-schools">2</div>
+            <div class="landing-stat-lbl">Schools</div>
+          </div>
+        </div>
 
-    <label>School</label>
-    <select id="reg-country">
-      <option value="">— select your school —</option>
-      <option value="Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷">Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷</option>
-      <option value="ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹">ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹</option>
-    </select>
-
-    <div class="error-msg" id="reg-error" style="font-size:12px;color:var(--against);margin-top:.6rem;min-height:1.2em"></div>
-    <div class="register-actions">
-      <button class="btn btn-solid" id="enter-btn" style="width:100%;justify-content:center;padding:.7rem">Enter the Arena →</button>
+        <div class="landing-brand-footer" style="margin-top:1.25rem">
+          <div class="landing-brand-logos">
+            <img src="https://orduataturkanadolulisesi.meb.k12.tr/meb_iys_dosyalar/52/01/967554/resimler/2025_01/22233606_1logo.jpg" alt="eTwinning" title="eTwinning">
+            <img class="eu-flag" src="https://cdn.britannica.com/66/96866-050-BBAE91CE/Flag-European-Union.jpg" alt="EU Flag" title="European Union">
+          </div>
+          <div class="landing-brand-tag">Debating With eTwinning</div>
+        </div>
+      </div>
     </div>
 
-    <div class="landing-footer">
-      <div class="footer-logos">
-        <img src="https://orduataturkanadolulisesi.meb.k12.tr/meb_iys_dosyalar/52/01/967554/resimler/2025_01/22233606_1logo.jpg" alt="eTwinning" title="eTwinning">
-        <img class="eu-flag" src="https://cdn.britannica.com/66/96866-050-BBAE91CE/Flag-European-Union.jpg" alt="EU Flag" title="European Union">
+    <div class="register-card">
+      <div class="modal-logo">Join the <em>Debate</em></div>
+      <div class="modal-sub">Enter your name and select your school to participate at your own pace.</div>
+
+      <label for="reg-name">Your full name</label>
+      <input type="text" id="reg-name" placeholder="e.g. Elena Rossi" autocomplete="off">
+
+      <label for="reg-country">School</label>
+      <select id="reg-country">
+        <option value="">— select your school —</option>
+        <option value="Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷">Lüleburgaz Atatürk Anadolu Lisesi 🇹🇷</option>
+        <option value="ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹">ISTITUTO DI ISTRUZIONE SUPERIORE LUIGI DI SAVOIA 🇮🇹</option>
+      </select>
+
+      <div class="error-msg" id="reg-error" style="font-size:12px;color:var(--against);margin-top:.6rem;min-height:1.2em"></div>
+      <div class="register-actions">
+        <button class="btn btn-solid" id="enter-btn" style="width:100%;justify-content:center;padding:.75rem">Enter the Arena →</button>
       </div>
-      <div class="footer-project-name"><em>Debating With eTwinning</em></div>
-      <div class="footer-twinspace">
-        An asynchronous debate platform dedicated to an eTwinning project
+
+      <div class="register-teacher-row">
+        <button type="button" class="teacher-link" style="margin-top:0;display:inline-flex;align-items:center;gap:.4rem" onclick="openAdminModal()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Teacher / Admin Login
+        </button>
       </div>
-      <button type="button" class="teacher-link" onclick="openAdminModal()">🔐 Teacher / Admin Login</button>
     </div>
   </div>
 </div>
@@ -893,29 +1202,80 @@
       <div class="masthead-tagline" id="masthead-tagline">Loading debates…</div>
     </div>
     <div class="masthead-user" id="masthead-user" style="display:none">
-      <button class="home-btn" id="admin-login-nav-btn" onclick="openAdminModal()" title="Teacher / Admin Login">🔐 Teacher</button>
-      <button class="home-btn" id="home-btn" title="Go back to landing page">⌂ Home</button>
-      <div class="avatar" id="user-avatar">?</div>
-      <div class="avatar-info">
-        <strong id="user-name-display">—</strong>
-        <span id="user-country-display">—</span>
-
+      <button class="home-btn" id="admin-login-nav-btn" onclick="openAdminModal()" title="Teacher / Admin Login">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Teacher
+      </button>
+      <button class="home-btn" id="home-btn" title="Go back to landing page">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        Home
+      </button>
+      <div class="user-chip">
+        <div class="avatar" id="user-avatar">?</div>
+        <div class="avatar-info">
+          <strong id="user-name-display">—</strong>
+          <span id="user-country-display">—</span>
+        </div>
       </div>
     </div>
   </header>
 
+  <section class="hero-strip">
+    <div class="hero-strip-left">
+      <div class="hero-partners">🇹🇷 Türkiye &nbsp;·&nbsp; 🇮🇹 Italy &nbsp;·&nbsp; eTwinning</div>
+      <div class="hero-strip-title">Debating With eTwinning</div>
+      <div class="hero-strip-sub">Read monthly student-proposed motions, pick your side, and build your case at your own pace.</div>
+    </div>
+    <div class="hero-kpis">
+      <div class="hero-kpi">
+        <div class="hero-kpi-val" id="kpi-motions">0</div>
+        <div class="hero-kpi-lbl">Active Motions</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val" id="kpi-arguments">0</div>
+        <div class="hero-kpi-lbl">Arguments</div>
+      </div>
+      <div class="hero-kpi">
+        <div class="hero-kpi-val" id="kpi-participants">0</div>
+        <div class="hero-kpi-lbl">Debaters</div>
+      </div>
+    </div>
+  </section>
+
   <nav class="tabs" id="main-tabs" style="display:none">
-    <button class="tab active" onclick="showTab('debates', this)">Debates</button>
-    <button class="tab" onclick="showTab('blog', this)">Reflections</button>
-    <button class="tab" onclick="showTab('leaderboard', this)">🏆 Top Debaters</button>
-    <button class="tab" onclick="showTab('stats', this)">🌡️ Debate Stats</button>
-    <button class="tab" id="admin-tab" style="display:none" onclick="showTab('admin', this)">⚙️ Manage Motions</button>
+    <button class="tab active" onclick="showTab('debates', this)">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Debates
+    </button>
+    <button class="tab" onclick="showTab('blog', this)">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      Reflections
+    </button>
+    <button class="tab" onclick="showTab('leaderboard', this)">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      Top Debaters
+    </button>
+    <button class="tab" onclick="showTab('stats', this)">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+      Debate Stats
+    </button>
+    <button class="tab" id="admin-tab" style="display:none" onclick="showTab('admin', this)">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      Manage Motions
+    </button>
   </nav>
 
   <div class="page active" id="page-debates">
 
     <div id="debates-list-view">
-      <div class="month-filter-bar" id="month-filter-bar" style="display:none"></div>
+      <div class="catalog-toolbar" id="catalog-toolbar" style="display:none">
+        <div class="month-filter-bar" id="month-filter-bar"></div>
+        <div class="search-box">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="motion-search" placeholder="Search motions…" oninput="onSearchMotions(this.value)" autocomplete="off">
+          <button type="button" class="search-clear" id="search-clear" onclick="clearMotionSearch()" title="Clear search">×</button>
+        </div>
+      </div>
       <div id="debates-grid">
         <div class="loading">Loading debates…</div>
       </div>
@@ -967,9 +1327,9 @@
 
   <!-- STATS PAGE -->
   <div class="page" id="page-stats">
-    <div class="section-label">🔥 Heated Debates — most contested motions</div>
+    <div class="section-label">Heated Debates — most contested motions</div>
     <div id="stats-heated" style="margin-bottom:2.5rem"><div class="loading">Loading…</div></div>
-    <div class="section-label">🤝 Settled Debates — most one-sided motions</div>
+    <div class="section-label">Settled Debates — most one-sided motions</div>
     <div id="stats-settled"><div class="loading">Loading…</div></div>
   </div>
 
@@ -1084,6 +1444,7 @@ const reflectionsRef = ()            => rtdb.ref('reflections');
 
 let DEBATES = [];
 let selectedMonthFilter = 'all';
+let motionSearchQuery   = '';
 
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function getCurrentMonthKey() {
@@ -1109,6 +1470,37 @@ function getMonthlyGroups(list) {
 function setMonthFilter(key) {
   selectedMonthFilter = key;
   renderDebates();
+}
+function onSearchMotions(val) {
+  motionSearchQuery = (val || '').trim().toLowerCase();
+  const clearBtn = document.getElementById('search-clear');
+  if (clearBtn) clearBtn.style.display = motionSearchQuery ? 'block' : 'none';
+  renderDebates();
+}
+function clearMotionSearch() {
+  motionSearchQuery = '';
+  const inp = document.getElementById('motion-search');
+  const clearBtn = document.getElementById('search-clear');
+  if (inp) { inp.value = ''; inp.focus(); }
+  if (clearBtn) clearBtn.style.display = 'none';
+  renderDebates();
+}
+function updateLiveKPIs() {
+  const openCount = DEBATES.filter(d => d.status === 'open').length;
+  let totalArgs = 0;
+  const participants = new Set();
+  DEBATES.forEach(d => {
+    Object.values(argsCache[d.id] || {}).forEach(a => {
+      totalArgs++;
+      if (a.author) participants.add((a.author + '|||' + (a.country || '')).toLowerCase());
+    });
+  });
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('kpi-motions', openCount);
+  setTxt('kpi-arguments', totalArgs);
+  setTxt('kpi-participants', participants.size);
+  setTxt('landing-stat-motions', DEBATES.length);
+  setTxt('landing-stat-args', totalArgs);
 }
 function resetAdminMonthToCurrent() {
   const cur = parseMonthKey(getCurrentMonthKey());
@@ -1177,6 +1569,7 @@ function syncArgListeners() {
         newDebates.add(d.id);
       }
       prevArgCounts[d.id] = newCount;
+      updateLiveKPIs();
       renderDebates();
       if (currentDebateId === d.id) renderDebateDetail(d.id);
       const activePage = document.querySelector('.page.active');
@@ -1208,6 +1601,7 @@ function startListeners() {
     motionsLoaded = true;
     syncArgListeners();
     updateTagline();
+    updateLiveKPIs();
     if (currentDebateId && !DEBATES.some(d => d.id === currentDebateId)) {
       closeDebate();
     }
@@ -1260,41 +1654,87 @@ function showRegister() {
 
 function renderDebates() {
   const grid = document.getElementById('debates-grid');
+  const toolbar = document.getElementById('catalog-toolbar');
   const filterBar = document.getElementById('month-filter-bar');
   if (!grid) return;
   if (!motionsLoaded) {
-    if (filterBar) filterBar.style.display = 'none';
+    if (toolbar) toolbar.style.display = 'none';
     grid.innerHTML = `<div class="loading">Loading debates…</div>`;
     return;
   }
   if (!DEBATES.length) {
-    if (filterBar) filterBar.style.display = 'none';
+    if (toolbar) toolbar.style.display = 'none';
     grid.innerHTML = `<div class="empty"><strong>No debate motions yet</strong>Your teachers will add the first motions soon.</div>`;
     return;
   }
-  const groups = getMonthlyGroups(DEBATES);
-  if (selectedMonthFilter !== 'all' && !groups.some(g => g.key === selectedMonthFilter)) {
+  const allGroups = getMonthlyGroups(DEBATES);
+  if (selectedMonthFilter !== 'all' && !allGroups.some(g => g.key === selectedMonthFilter)) {
     selectedMonthFilter = 'all';
   }
+  if (toolbar) toolbar.style.display = 'flex';
   if (filterBar) {
-    filterBar.style.display = 'flex';
     filterBar.innerHTML =
       `<button class="month-pill ${selectedMonthFilter==='all'?'active':''}" onclick="setMonthFilter('all')">All Catalogs <span class="month-pill-count">${DEBATES.length}</span></button>` +
-      groups.map(g => `<button class="month-pill ${selectedMonthFilter===g.key?'active':''}" onclick="setMonthFilter('${g.key}')">${g.title} <span class="month-pill-count">${g.motions.length}</span></button>`).join('');
+      allGroups.map(g => `<button class="month-pill ${selectedMonthFilter===g.key?'active':''}" onclick="setMonthFilter('${g.key}')">${g.title} <span class="month-pill-count">${g.motions.length}</span></button>`).join('');
   }
-  const visibleGroups = selectedMonthFilter === 'all' ? groups : groups.filter(g => g.key === selectedMonthFilter);
+  const filteredList = DEBATES.filter(d => {
+    if (selectedMonthFilter !== 'all' && parseMonthKey(d.month).key !== selectedMonthFilter) return false;
+    if (motionSearchQuery) {
+      const hay = (d.title + ' ' + d.description).toLowerCase();
+      if (!hay.includes(motionSearchQuery)) return false;
+    }
+    return true;
+  });
+  if (!filteredList.length) {
+    grid.innerHTML = `<div class="empty"><strong>No matching motions</strong>Try a different keyword or switch back to All Catalogs.</div>`;
+    return;
+  }
+  const visibleGroups = getMonthlyGroups(filteredList);
   grid.innerHTML = visibleGroups.map(g => {
     const cardsHtml = g.motions.map(d => {
       const args = Object.values(argsCache[d.id] || {});
       const forCount = args.filter(a=>a.side==='for').length;
       const againstCount = args.filter(a=>a.side==='against').length;
+      const total = args.length;
+      const forPct = total > 0 ? Math.round((forCount / total) * 100) : 0;
+      const againstPct = total > 0 ? 100 - forPct : 0;
       const statusLabel = d.status==='open'?'Open':d.status==='reflection'?'Reflection':'Closed';
       const isNew = newDebates.has(d.id);
-      return `<div class="debate-card${isNew?' has-new':''}">
-        <div class="debate-card-header"><div><div class="debate-num">Motion #${d.num}</div><div class="debate-title">${escHtml(d.title)}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div></div><div class="debate-status ${d.status}">${statusLabel}</div></div>
-        <div class="debate-body">${d.description ? `<div class="debate-desc">${escHtml(d.description)}</div>` : ''}
-        <div class="debate-meta"><span>🟢 ${forCount} for</span><span>🔴 ${againstCount} against</span><span>💬 ${args.length} arguments</span></div>
-        <div class="debate-actions"><button class="btn" onclick="openDebate('${d.id}')">Read arguments →</button>${user && d.status==='open' ? `<button class="btn btn-solid" onclick="openDebate('${d.id}', true)">Post argument</button>` : ''}</div></div></div>`;
+      const mySide = debateSides[d.id] || null;
+      const numPad = String(d.num).padStart(2, '0');
+      const balanceHtml = total > 0
+        ? `<div class="card-balance">
+            <div class="card-balance-bar"><div class="card-balance-for" style="width:${forPct}%"></div><div class="card-balance-against" style="width:${againstPct}%"></div></div>
+            <div class="debate-meta">
+              <span class="meta-item"><span class="dot for"></span>${forCount} for</span>
+              <span class="meta-item"><span class="dot against"></span>${againstCount} against</span>
+              <span class="meta-item" style="margin-left:auto">${total} argument${total===1?'':'s'}</span>
+            </div>
+          </div>`
+        : `<div class="card-balance">
+            <div class="card-balance-bar"></div>
+            <div class="debate-meta"><span class="meta-prompt">Be the first to take a stand</span></div>
+          </div>`;
+      return `<article class="debate-card${isNew?' has-new':''}" onclick="openDebate('${d.id}')">
+        <div class="debate-card-header">
+          <div>
+            <div class="debate-num">
+              <span>Motion ${numPad}</span>
+              ${mySide ? `<span class="your-side-pill ${mySide}"><span class="dot ${mySide}"></span>Your side: ${mySide==='for'?'For':'Against'}</span>` : ''}
+            </div>
+            <div class="debate-title">${escHtml(d.title)}${isNew?'<span class="new-badge"><span class="new-dot"></span> New</span>':''}</div>
+          </div>
+          <div class="debate-status ${d.status}">${statusLabel}</div>
+        </div>
+        <div class="debate-body">
+          ${d.description ? `<div class="debate-desc">${escHtml(d.description)}</div>` : ''}
+          ${balanceHtml}
+          <div class="debate-actions">
+            <span class="card-read-link">Read arguments →</span>
+            ${user && d.status==='open' ? `<button class="btn btn-solid btn-sm" onclick="event.stopPropagation(); openDebate('${d.id}', true)">Post argument</button>` : ''}
+          </div>
+        </div>
+      </article>`;
     }).join('');
     return `<section class="month-group">
       <div class="month-group-header">
@@ -1344,9 +1784,9 @@ function renderDebateDetail(id) {
       const argVotes = votesMap[a._key]||{}, voteCount = Object.keys(argVotes).length;
       const uidKey = user ? user.id.replace(/[.#$[\]]/g,'_') : '', votedHere = user && !!argVotes[uidKey];
       const argReplies = Object.values(repliesMap[a._key]||{}).sort((x,y)=>(x.createdAt||'').localeCompare(y.createdAt||''));
-      const repliesHtml = argReplies.map(r=>`<div class="reply-item"><div class="reply-meta"><span class="reply-author">${r.author}</span><span class="side-badge ${r.side||''}" style="font-size:9px;padding:1px 6px">${r.side==='for'?'🟢 For':'🔴 Against'}</span><span class="reply-time">${formatTime(r.createdAt, r.author+r.createdAt)}</span></div><div class="reply-text">${escHtml(r.text)}</div></div>`).join('');
+      const repliesHtml = argReplies.map(r=>`<div class="reply-item"><div class="reply-meta"><span class="reply-author">${escHtml(r.author)}</span><span class="side-badge ${r.side||''}" style="font-size:9px;padding:1px 6px">${r.side==='for'?'For':'Against'}</span><span class="reply-time">${formatTime(r.createdAt, r.author+r.createdAt)}</span></div><div class="reply-text">${escHtml(r.text)}</div></div>`).join('');
       return `<div class="argument-item ${a.side}-arg" id="arg-${a._key}">
-        <div class="arg-meta"><span class="arg-author">${a.author}</span><span class="side-badge ${a.side}">${a.side==='for'?'🟢 For':'🔴 Against'}</span><span class="arg-country">${a.country||''}</span><span class="arg-time">${formatTime(a.createdAt, a._key)}</span></div>
+        <div class="arg-meta"><span class="arg-author">${escHtml(a.author)}</span><span class="side-badge ${a.side}">${a.side==='for'?'For':'Against'}</span><span class="arg-country">${escHtml(a.country||'')}</span><span class="arg-time">${formatTime(a.createdAt, a._key)}</span></div>
         <div class="arg-text">${escHtml(a.text)}</div>
         <div class="arg-actions">${user?`<button class="vote-btn ${votedHere?'voted':''}" onclick="vote('${id}','${a._key}')">${votedHere?'★':'☆'} Strong argument${voteCount?' · '+voteCount:''}</button>`:''} ${canPost?`<button class="vote-btn" onclick="toggleReply('${a._key}')">↩ Reply</button>`:''}</div>
         ${argReplies.length?`<div class="replies">${repliesHtml}</div>`:''}
@@ -1366,10 +1806,10 @@ function renderDebateDetail(id) {
     ${!user?`<div class="config-note">Join as a student to post arguments and vote.</div>`:!canPost?'':!mySide?`
     <div class="side-picker" id="arg-form"><h3>Choose your position on this motion</h3><p>You can take a different side for each debate — your choice locks in when you post your first argument.</p>
     <div class="side-picker-btns">
-      <button class="side-pick-btn for-pick" onclick="pickSide('${id}','for')"><span class="pick-icon">🟢</span>For the motion<span class="pick-desc">I argue in favour</span></button>
-      <button class="side-pick-btn against-pick" onclick="pickSide('${id}','against')"><span class="pick-icon">🔴</span>Against the motion<span class="pick-desc">I challenge it</span></button>
+      <button class="side-pick-btn for-pick" onclick="pickSide('${id}','for')"><span class="pick-icon"><span class="dot for" style="width:12px;height:12px"></span></span>For the motion<span class="pick-desc">I argue in favour</span></button>
+      <button class="side-pick-btn against-pick" onclick="pickSide('${id}','against')"><span class="pick-icon"><span class="dot against" style="width:12px;height:12px"></span></span>Against the motion<span class="pick-desc">I challenge it</span></button>
     </div></div>`:`
-    <div class="argument-form" id="arg-form"><h3>Post your argument <span class="side-badge ${mySide}">${mySide==='for'?'🟢 For':'🔴 Against'}</span></h3>
+    <div class="argument-form" id="arg-form"><h3>Post your argument <span class="side-badge ${mySide}">${mySide==='for'?'For':'Against'}</span></h3>
     <textarea id="new-arg-text" placeholder="Make your case clearly and logically. Reference facts, examples from your country, or what you've read. Min. 30 words."></textarea>
     <button class="btn btn-solid" onclick="submitArgument('${id}')">Post argument →</button></div>`}
     <div class="section-label">Arguments (${args.length})</div>
@@ -1434,7 +1874,7 @@ function renderBlog() {
     <div class="blog-post-meta">${escHtml(p.author)} · ${escHtml(p.country)} · ${formatTime(p.createdAt, p.id||p.createdAt)}</div>
     <div class="blog-post-title">On: "${escHtml(p.debateTitle)}"</div>
     <div class="blog-post-body">${escHtml(p.text)}</div>
-    <div class="blog-post-footer"><span>View changed: ${p.changed==='yes'?'Yes, I was persuaded':p.changed==='partly'?'Partly':'No, I hold my position'}</span>${p.side?`<span class="side-badge ${p.side}" style="font-size:10px">${p.side==='for'?'🟢 For':'🔴 Against'}</span>`:''}</div>
+    <div class="blog-post-footer"><span>View changed: ${p.changed==='yes'?'Yes, I was persuaded':p.changed==='partly'?'Partly':'No, I hold my position'}</span>${p.side?`<span class="side-badge ${p.side}" style="font-size:10px">${p.side==='for'?'For':'Against'}</span>`:''}</div>
   </div>`).join('');
 }
 
@@ -1480,8 +1920,8 @@ function renderLeaderboard() {
       <div class="lb-stats">
         <div style="text-align:right"><div class="lb-count">${r.total}</div><div class="lb-count-label">argument${r.total!==1?'s':''}</div></div>
         <div class="lb-sides">
-          ${r.forCount?`<span class="side-badge for">🟢 ${r.forCount}</span>`:''}
-          ${r.againstCount?`<span class="side-badge against">🔴 ${r.againstCount}</span>`:''}
+          ${r.forCount?`<span class="side-badge for">For ${r.forCount}</span>`:''}
+          ${r.againstCount?`<span class="side-badge against">Against ${r.againstCount}</span>`:''}
         </div>
       </div>
     </div>`;
@@ -1521,8 +1961,8 @@ function renderStats() {
 
   function buildCard(s, type) {
     const badge = type === 'heated'
-      ? `<span class="heat-badge hot">🔥 ${s.heatScore}% split</span>`
-      : `<span class="heat-badge ${s.dominant==='for'?'for-wins':'against-wins'}">${s.dominant==='for'?'🟢 For leads':'🔴 Against leads'} · ${Math.round((s.domCount/s.total)*100)}%</span>`;
+      ? `<span class="heat-badge hot">${s.heatScore}% split</span>`
+      : `<span class="heat-badge ${s.dominant==='for'?'for-wins':'against-wins'}">${s.dominant==='for'?'For leads':'Against leads'} · ${Math.round((s.domCount/s.total)*100)}%</span>`;
     return `<div class="stat-card" onclick="openDebate('${s.id}')" style="cursor:pointer">
       <div class="stat-card-header">
         <div class="stat-card-title">${escHtml(s.title)}</div>
@@ -1530,9 +1970,9 @@ function renderStats() {
       </div>
       <div class="ratio-bar"><div class="ratio-bar-fill" style="width:${s.forPct}%"></div></div>
       <div class="ratio-labels">
-        <span class="for-label">🟢 For · ${s.forCount}</span>
+        <span class="for-label">For · ${s.forCount}</span>
         <span class="total-label">${badge}</span>
-        <span class="against-label">🔴 Against · ${s.against}</span>
+        <span class="against-label">Against · ${s.against}</span>
       </div>
     </div>`;
   }
@@ -1650,8 +2090,8 @@ function renderAdminMotions() {
             <option value="reflection" ${d.status==='reflection'?'selected':''}>Reflection</option>
             <option value="closed" ${d.status==='closed'?'selected':''}>Closed</option>
           </select>
-          <button class="btn btn-sm" onclick="editMotion('${d.id}')">✏️ Edit</button>
-          <button class="btn btn-sm btn-against" onclick="deleteMotion('${d.id}')">🗑️ Delete</button>
+          <button class="btn btn-sm" onclick="editMotion('${d.id}')">Edit</button>
+          <button class="btn btn-sm btn-against" onclick="deleteMotion('${d.id}')">Delete</button>
         </div>
       </div>`;
     }).join('');
